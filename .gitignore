@@ -4,3 +4,9 @@ bin/
 *.out
 .DS_Store
 .idea/
+
+# 编译产物(Go 二进制没有固定后缀,按路径/名字忽略)
+hw01a/web-service-gin/web-service-gin
+hw01a/web-service-gin/server1
+hw01a/web-service-gin/ec2-user@*
+*.zip
