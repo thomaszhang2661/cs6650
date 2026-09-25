@@ -10,3 +10,21 @@ hw01a/web-service-gin/web-service-gin
 hw01a/web-service-gin/server1
 hw01a/web-service-gin/ec2-user@*
 *.zip
+
+# ---- Terraform ----
+# provider 二进制,体积巨大
+**/.terraform/
+# 状态文件:含资源完整属性,可能包含敏感值
+*.tfstate
+*.tfstate.*
+# 变量文件:通常放 IP / key 名 / 密钥
+*.tfvars
+*.tfvars.json
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
