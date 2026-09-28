@@ -28,3 +28,15 @@ override.tf.json
 *_override.tf.json
 .terraformrc
 terraform.rc
+
+# ---- Python ----
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# 误 clone 到仓库内部的自身副本(任意层级)
+cs6650/
+
+# 备份文件
+*.bak
