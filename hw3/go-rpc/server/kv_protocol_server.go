@@ -27,7 +27,7 @@ import (
 func Handle_client(conn net.Conn) {
 	defer conn.Close() // Will close the connection when Handle_client ends
 
-	input_reader := bufio.NewReader(conn)
+	input_reader := bufio.NewReader(conn)//给连接套一层带缓冲的读取器。网络数据是一段段到达的，缓冲读取器能帮你攒够一整行再交出来。
 	for {
 		msg, err := input_reader.ReadString('\n')
 		if err != nil {
@@ -53,11 +53,20 @@ func Handle_client(conn net.Conn) {
 */
 func process_message(input_reader *bufio.Reader, conn net.Conn, msg string) bool {
 	command := strings.Split(msg, " ")[0]
+
 	switch command {
 	case "STORE":
 		{
 			album_data := strings.Split(msg, " ")[1]
 			process_store_command(album_data, conn)
+			// just use json dude！
+			// parts := strings.SplitN(msg, " ", 2)
+			// if len(parts) < 2 {
+			// 	send_message_to(conn, "ERR Need album data")
+			// 	return false // 回复错误后，继续等下一条命令
+			// }
+			// album_data := parts[1] // "Blue Train:John Coltrane:56.99"
+			// process_store_command(album_data, conn)
 		}
 	case "GET":
 		{

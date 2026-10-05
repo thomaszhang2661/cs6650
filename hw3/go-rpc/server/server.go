@@ -44,6 +44,16 @@ func main() {
 		fmt.Println("Error in accepting")
 	}
 
+
+	// 	// 循环接受连接，每来一个客户端就开一个 goroutine 处理
+	// for {
+	// 	conn, err := ln.Accept()
+	// 	if err != nil {
+	// 		fmt.Println("Error in accepting:", err)
+	// 		continue // 这个连接出错就跳过，继续等下一个
+	// 	}
+	// 	go Handle_client(conn) // 交给新 goroutine，主循环立刻回去等下一个客户端 go 是 Go 语言里启动一个新 goroutine 的关键字。写在一个函数调用前面，意思是"把这个函数放到后台去运行，我不等它，继续往下走"。
+	// }
 	Handle_client(conn)
 }
 
@@ -63,5 +73,6 @@ func extract_port_number(args []string) int {
 			}
 		}
 	}
-	return DEFAULT_PORT
+	return DEFAULT_PORT// What？
+	// return port_num
 }

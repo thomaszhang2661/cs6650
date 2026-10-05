@@ -61,7 +61,32 @@ func main() {
 		}
 		fmt.Println(msg)
 	}
+
+	
 	fmt.Fprintf(conn, "CLOSE\n")
 	conn.Close()
 
 }
+
+
+// // readList 读取一个 START ... END 格式的回复，打印中间的每一行
+// func readList(r *bufio.Reader) error {
+// 	first, err := r.ReadString('\n')
+// 	if err != nil {
+// 		return err
+// 	}
+// 	if strings.TrimRight(first, "\r\n") != "START" {
+// 		return fmt.Errorf("expected START, got %q", first)
+// 	}
+// 	for {
+// 		line, err := r.ReadString('\n')
+// 		if err != nil {
+// 			return err
+// 		}
+// 		line = strings.TrimRight(line, "\r\n")
+// 		if line == "END" {
+// 			return nil
+// 		}
+// 		fmt.Println(line)
+// 	}
+// }
