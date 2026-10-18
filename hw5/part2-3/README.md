@@ -116,12 +116,12 @@ Confirm the update with `curl http://localhost:8080/products/1`.
 
 | Case | Request | `details` in response |
 |---|---|---|
-| Path ID below minimum | `POST /products/0/details` | `productId must be >= 1, got 0` |
+| Path ID below minimum | `POST /products/0/details` | `productId must be at least 1, got 0` |
 | Malformed JSON | body `{"product_id": 1,` | `malformed JSON or wrong field type: unexpected EOF` |
 | Empty body | no body | `request body is required` |
 | Missing fields | body `{"product_id":1,"sku":"X"}` | `manufacturer is required; category_id is required; weight is required; some_other_id is required` |
 | Wrong type | `"weight":"heavy"` | `malformed JSON or wrong field type: json: cannot unmarshal string into ... of type int32` |
-| Below minimum | `"weight":-5` | `weight must be >= 0, got -5` |
+| Below minimum | `"weight":-5` | `weight must be at least 0, got -5` |
 | String too long | `sku` with 101 characters | `sku length must be 1-100 characters, got 101` |
 | Body/path mismatch | body `product_id: 2` sent to `/products/1/details` | `product_id in body (2) does not match productId in path (1)` |
 
@@ -184,12 +184,117 @@ Results inside the Docker container:
 
 ## Deploying to AWS (Part III)
 
-_TODO: Terraform deployment instructions._
+The whole stack (network, ECR repository, image build and push, CloudWatch logs, ECS cluster, task definition, and service) is created by Terraform.
 
-## Load testing (Part IV)
+### Prerequisites
 
-_TODO: Locust test design, results, and screenshots._
+- [Terraform](https://developer.hashicorp.com/terraform/install) 1.x
+- [AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
+- Docker, running (Terraform builds the image through the local Docker daemon)
+- An AWS Academy Learner Lab session (the ECS tasks use the lab's existing `LabRole`)
 
-## Observability (Part V)
+On macOS with Docker Desktop, if `/var/run/docker.sock` does not exist, point Terraform's Docker provider at Docker Desktop's socket:
 
-_TODO: Grafana dashboard, request log excerpt, and when to use each._
+```bash
+export DOCKER_HOST=unix://$HOME/.docker/run/docker.sock
+```
+
+### 1. Configure credentials
+
+Start the Learner Lab, open **AWS Details**, and copy the temporary credentials:
+
+```bash
+aws configure                                   # access key, secret key, region us-west-2
+aws configure set aws_session_token <SESSION-TOKEN>
+aws sts get-caller-identity                     # verify the credentials work
+```
+
+The token expires when the lab session ends. Repeat this step for every new session.
+
+### 2. Deploy
+
+```bash
+cd terraform
+terraform init                                  # downloads the AWS and Docker providers
+terraform apply -auto-approve
+```
+
+This builds the image from `src/`, pushes it to ECR, and starts one Fargate task. Settings such as region, names, port, and task count are in `terraform/variables.tf`.
+
+### 3. Find the server's public IP
+
+Fargate assigns the task a new public IP each time it starts, so it is looked up rather than output by Terraform. From the `terraform/` directory:
+
+```bash
+IP=$(aws ec2 describe-network-interfaces \
+  --network-interface-ids $(
+    aws ecs describe-tasks \
+      --cluster $(terraform output -raw ecs_cluster_name) \
+      --tasks $(
+        aws ecs list-tasks \
+          --cluster $(terraform output -raw ecs_cluster_name) \
+          --service-name $(terraform output -raw ecs_service_name) \
+          --query 'taskArns[0]' --output text
+      ) \
+      --query "tasks[0].attachments[0].details[?name=='networkInterfaceId'].value" \
+      --output text
+  ) \
+  --query 'NetworkInterfaces[0].Association.PublicIp' --output text)
+echo $IP
+```
+
+The task needs a minute or so to start. If the command prints `None` or an error, wait and run it again.
+
+### 4. Send requests
+
+```bash
+curl http://$IP:8080/health
+curl http://$IP:8080/products/1
+BASE_URL=http://$IP:8080 ../test-endpoints.sh
+```
+
+Every case passes except the two 500 checks: fault injection is off in the deployed container, by design, so those requests succeed normally.
+
+Server logs are in CloudWatch under the log group `/ecs/product-service`.
+
+### 5. Redeploy after changing the code
+
+The image is always tagged `latest`, so Terraform does not notice code changes on its own. Force a rebuild and push, then tell ECS to start a new task with the new image:
+
+```bash
+terraform apply -auto-approve \
+  -replace=docker_image.app -replace=docker_registry_image.app
+aws ecs update-service \
+  --cluster $(terraform output -raw ecs_cluster_name) \
+  --service $(terraform output -raw ecs_service_name) \
+  --force-new-deployment > /dev/null
+```
+
+The new task gets a new public IP; repeat step 3.
+
+### 6. Clean up
+
+```bash
+terraform destroy -auto-approve
+```
+
+### Deployment evidence
+
+`terraform apply` creating all 8 resources:
+
+![terraform apply](screenshots/terraform-apply.png)
+
+The ECS task running:
+
+![ECS task running](screenshots/ecs-running.png)
+
+The test script against the deployed server (14 passed; the two 500 checks fail as expected because fault injection is off):
+
+![Tests against the ECS deployment](screenshots/test-ecs.png)
+
+### Changes from the starter repo
+
+- `src/`: replaced the album server (`main.go`) with `product-service.go`, its `go.mod` and `go.sum`, and the Part II Dockerfile, which cross-compiles a static `linux/amd64` binary.
+- `terraform/variables.tf`: renamed the service and ECR repository to `product-service`. The port stays 8080, matching the server.
+- `terraform/main.tf`: added `depends_on = [docker_registry_image.app]` to the ECS module, so the service is created only after the image has been pushed. Without it, Terraform sees no reference between the image push and the ECS module, and may start the service before the image exists.
+- `.gitignore`: added rules for Go build output, secrets, and editor files on top of the starter's Terraform rules. `terraform/.terraform.lock.hcl` stays committed to pin provider versions.

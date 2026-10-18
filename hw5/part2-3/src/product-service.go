@@ -105,7 +105,7 @@ func parseProductID(raw string) (int32, error) {
 		return 0, fmt.Errorf("productId must be a 32-bit integer, got %q", raw)
 	}
 	if id < 1 {
-		return 0, fmt.Errorf("productId must be >= 1, got %d", id)
+		return 0, fmt.Errorf("productId must be at least 1, got %d", id)
 	}
 	return int32(id), nil
 }
@@ -139,7 +139,7 @@ func validateProduct(in productInput, pathID int32) (Product, []string) {
 			return
 		}
 		if *v < min {
-			errs = append(errs, fmt.Sprintf("%s must be >= %d, got %d", name, min, *v))
+			errs = append(errs, fmt.Sprintf("%s must be at least %d, got %d", name, min, *v))
 		}
 	}
 	checkStr := func(name string, v *string, minLen, maxLen int) {
