@@ -3,9 +3,9 @@
 A Product service for a simple online store, implemented in Go with the Gin framework.
 It implements the **Product** section of [`api.yaml`](./api.yaml) exactly as specified:
 
-| Method | Path | Purpose | Response codes |
-|---|---|---|---|
-| `GET` | `/products/{productId}` | Retrieve a product | 200, 404, 500 |
+| Method | Path                            | Purpose                           | Response codes     |
+| ------ | ------------------------------- | --------------------------------- | ------------------ |
+| `GET`  | `/products/{productId}`         | Retrieve a product                | 200, 404, 500      |
 | `POST` | `/products/{productId}/details` | Add or update a product's details | 204, 400, 404, 500 |
 
 Products are stored in memory in a `map[int32]Product` guarded by a `sync.RWMutex`.
@@ -49,10 +49,10 @@ docker run -p 8080:8080 -e ENABLE_FAULT_INJECTION=true product-service
 
 ### Configuration
 
-| Variable | Default | Description |
-|---|---|---|
-| `PORT` | `8080` | Port the server listens on. Must match `container_port` in `terraform/variables.tf`. |
-| `SEED_PRODUCTS` | `100` | Number of products (IDs 1..N) preloaded at startup. |
+| Variable                 | Default | Description                                                                                                                                                     |
+| ------------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                   | `8080`  | Port the server listens on. Must match `container_port` in `terraform/variables.tf`.                                                                            |
+| `SEED_PRODUCTS`          | `100`   | Number of products (IDs 1..N) preloaded at startup.                                                                                                             |
 | `ENABLE_FAULT_INJECTION` | `false` | When `true`, a request with header `X-Simulate-Error: 500` triggers a server panic, used to demonstrate the 500 response. Keep it off in deployed environments. |
 
 A `GET /health` endpoint returns `{"status":"ok"}` for health checks.
@@ -69,8 +69,16 @@ Error responses follow the spec's `Error` schema: `error` (machine-readable code
 ```bash
 curl -i http://localhost:8080/products/1
 ```
+
 ```json
-{"product_id":1,"sku":"SKU-000001","manufacturer":"Acme Corporation","category_id":2,"weight":101,"some_other_id":2}
+{
+  "product_id": 1,
+  "sku": "SKU-000001",
+  "manufacturer": "Acme Corporation",
+  "category_id": 2,
+  "weight": 101,
+  "some_other_id": 2
+}
 ```
 
 **404 Not Found** — product does not exist
@@ -78,8 +86,13 @@ curl -i http://localhost:8080/products/1
 ```bash
 curl -i http://localhost:8080/products/999999
 ```
+
 ```json
-{"error":"PRODUCT_NOT_FOUND","message":"Product not found","details":"no product with id 999999"}
+{
+  "error": "PRODUCT_NOT_FOUND",
+  "message": "Product not found",
+  "details": "no product with id 999999"
+}
 ```
 
 **404 Not Found** — invalid ID (the spec defines no 400 for this GET, so an ID that can never exist is reported as not found)
@@ -87,8 +100,13 @@ curl -i http://localhost:8080/products/999999
 ```bash
 curl -i http://localhost:8080/products/abc
 ```
+
 ```json
-{"error":"PRODUCT_NOT_FOUND","message":"Product not found","details":"productId must be a 32-bit integer, got \"abc\""}
+{
+  "error": "PRODUCT_NOT_FOUND",
+  "message": "Product not found",
+  "details": "productId must be a 32-bit integer, got \"abc\""
+}
 ```
 
 **500 Internal Server Error** — simulated via fault injection
@@ -96,8 +114,9 @@ curl -i http://localhost:8080/products/abc
 ```bash
 curl -i -H "X-Simulate-Error: 500" http://localhost:8080/products/1
 ```
+
 ```json
-{"error":"INTERNAL_ERROR","message":"Internal server error"}
+{ "error": "INTERNAL_ERROR", "message": "Internal server error" }
 ```
 
 ### `POST /products/{productId}/details`
@@ -114,16 +133,16 @@ Confirm the update with `curl http://localhost:8080/products/1`.
 
 **400 Bad Request** — each schema rule is checked. A few examples:
 
-| Case | Request | `details` in response |
-|---|---|---|
-| Path ID below minimum | `POST /products/0/details` | `productId must be at least 1, got 0` |
-| Malformed JSON | body `{"product_id": 1,` | `malformed JSON or wrong field type: unexpected EOF` |
-| Empty body | no body | `request body is required` |
-| Missing fields | body `{"product_id":1,"sku":"X"}` | `manufacturer is required; category_id is required; weight is required; some_other_id is required` |
-| Wrong type | `"weight":"heavy"` | `malformed JSON or wrong field type: json: cannot unmarshal string into ... of type int32` |
-| Below minimum | `"weight":-5` | `weight must be at least 0, got -5` |
-| String too long | `sku` with 101 characters | `sku length must be 1-100 characters, got 101` |
-| Body/path mismatch | body `product_id: 2` sent to `/products/1/details` | `product_id in body (2) does not match productId in path (1)` |
+| Case                  | Request                                            | `details` in response                                                                              |
+| --------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Path ID below minimum | `POST /products/0/details`                         | `productId must be at least 1, got 0`                                                              |
+| Malformed JSON        | body `{"product_id": 1,`                           | `malformed JSON or wrong field type: unexpected EOF`                                               |
+| Empty body            | no body                                            | `request body is required`                                                                         |
+| Missing fields        | body `{"product_id":1,"sku":"X"}`                  | `manufacturer is required; category_id is required; weight is required; some_other_id is required` |
+| Wrong type            | `"weight":"heavy"`                                 | `malformed JSON or wrong field type: json: cannot unmarshal string into ... of type int32`         |
+| Below minimum         | `"weight":-5`                                      | `weight must be at least 0, got -5`                                                                |
+| String too long       | `sku` with 101 characters                          | `sku length must be 1-100 characters, got 101`                                                     |
+| Body/path mismatch    | body `product_id: 2` sent to `/products/1/details` | `product_id in body (2) does not match productId in path (1)`                                      |
 
 Example:
 
@@ -132,8 +151,13 @@ curl -i -X POST http://localhost:8080/products/1/details \
   -H "Content-Type: application/json" \
   -d '{"product_id":1,"sku":"X"}'
 ```
+
 ```json
-{"error":"INVALID_INPUT","message":"The provided input data is invalid","details":"manufacturer is required; category_id is required; weight is required; some_other_id is required"}
+{
+  "error": "INVALID_INPUT",
+  "message": "The provided input data is invalid",
+  "details": "manufacturer is required; category_id is required; weight is required; some_other_id is required"
+}
 ```
 
 **404 Not Found** — valid body, but the product does not exist
@@ -143,8 +167,13 @@ curl -i -X POST http://localhost:8080/products/999999/details \
   -H "Content-Type: application/json" \
   -d '{"product_id":999999,"sku":"ABC-123-XYZ","manufacturer":"Acme Corporation","category_id":456,"weight":1250,"some_other_id":789}'
 ```
+
 ```json
-{"error":"PRODUCT_NOT_FOUND","message":"Product not found","details":"no product with id 999999"}
+{
+  "error": "PRODUCT_NOT_FOUND",
+  "message": "Product not found",
+  "details": "no product with id 999999"
+}
 ```
 
 **500 Internal Server Error** — simulated via fault injection
@@ -154,8 +183,9 @@ curl -i -X POST http://localhost:8080/products/1/details \
   -H "Content-Type: application/json" -H "X-Simulate-Error: 500" \
   -d '{"product_id":1,"sku":"ABC-123-XYZ","manufacturer":"Acme Corporation","category_id":456,"weight":1250,"some_other_id":789}'
 ```
+
 ```json
-{"error":"INTERNAL_ERROR","message":"Internal server error"}
+{ "error": "INTERNAL_ERROR", "message": "Internal server error" }
 ```
 
 ### Automated test script
@@ -298,3 +328,87 @@ The test script against the deployed server (14 passed; the two 500 checks fail 
 - `terraform/variables.tf`: renamed the service and ECR repository to `product-service`. The port stays 8080, matching the server.
 - `terraform/main.tf`: added `depends_on = [docker_registry_image.app]` to the ECS module, so the service is created only after the image has been pushed. Without it, Terraform sees no reference between the image push and the ECS module, and may start the service before the image exists.
 - `.gitignore`: added rules for Go build output, secrets, and editor files on top of the starter's Terraform rules. `terraform/.terraform.lock.hcl` stays committed to pin provider versions.
+
+## Load testing (Part IV)
+
+The Locust test is in `loadtest/locustfile.py`. Raw results (CSV) are in `loadtest/results/`.
+
+### Test design
+
+- **Request mix: 9 GETs to 1 POST.** An online store is read-heavy: people browse far more than they edit. Weights are configurable with `READ_WEIGHT` and `WRITE_WEIGHT`.
+- **Product IDs are picked at random from 1–100**, the products seeded at startup, so every request is valid and every non-2xx response counts as a real failure. Requests are grouped as `GET /products/[id]` so all IDs share one stats row.
+- **No wait time between requests.** Each user sends its next request as soon as the previous one returns, which makes concurrency the only load knob.
+- **Step load for the stress test** (`STEP_LOAD=1`): +50 users every 60 seconds up to 500. Holding each level for a minute makes it easy to see where throughput stops scaling.
+- **`--processes 4`** for the larger runs, so the load generator itself is not the bottleneck (see below).
+
+```bash
+conda activate locust            # or any environment with locust installed
+cd loadtest
+# Stress test with the web UI at http://localhost:8089
+STEP_LOAD=1 locust -f locustfile.py --host http://$IP:8080 --processes 4 FastProductUser
+# Fixed-size headless run
+locust -f locustfile.py --host http://$IP:8080 --headless -u 100 -r 20 -t 2m \
+  --csv results/fast_100 FastProductUser
+```
+
+All runs target the ECS deployment (0.25 vCPU, 512 MB) in us-west-2 from a laptop in San Jose, so every request includes roughly 25–35 ms of network round trip.
+
+### HttpUser vs FastHttpUser
+
+Same tasks, same 100 users, 2 minutes each, single Locust process:
+
+|                                                  | Throughput  | p50    | p95    | Locust CPU warning |
+| ------------------------------------------------ | ----------- | ------ | ------ | ------------------ |
+| `HttpUser`                                       | 581 req/s   | 120 ms | 190 ms | yes                |
+| `FastHttpUser`                                   | 1678 req/s  | 51 ms  | 73 ms  | no                 |
+| `FastHttpUser`, 4 processes (from the step test) | ~2180 req/s | 45 ms  | 57 ms  | no                 |
+
+During the `HttpUser` run, Locust warned that its CPU was above 90%, while the server's CPU in CloudWatch peaked around 20%. The bottleneck was the load generator, not the server. Its measured latency was inflated too: responses arrived on time but the busy Python process was slow to handle them.
+
+Both user types use gevent for concurrency. The difference is client-side CPU per request: `HttpUser` is built on `requests`, which goes through sessions, cookie handling, hooks, and urllib3 in pure Python; `FastHttpUser` uses `geventhttpclient`, whose HTTP parsing is in C. A single Locust process is limited to one CPU core, so a cheaper request means more requests per second from that core. The difference only shows up when the client is the bottleneck; if the server or network were the limit, both would measure about the same.
+
+The third row shows that even single-process `FastHttpUser` was partly client-limited at 100 users, below Locust's 90% warning threshold. Splitting the load over 4 processes raised throughput by another 30% and lowered latency. **Lesson: when the load generator saturates, its numbers describe the load generator, not the server.**
+
+### Stress test: where the server starts to struggle
+
+![Requests per second](screenshots/locust-step-rps.png)
+![Response times](screenshots/locust-step-latency.png)
+![Users](screenshots/locust-step-users.png)
+
+| Users   | Throughput       | p50       | p95       |
+| ------- | ---------------- | --------- | --------- |
+| 50      | ~1,150 req/s     | 43 ms     | 53 ms     |
+| 100     | ~2,150 req/s     | 45 ms     | 57 ms     |
+| **150** | **~2,850 req/s** | **48 ms** | **85 ms** |
+| 200     | ~3,200 req/s     | 55 ms     | 100 ms    |
+| 300     | ~3,400 req/s     | 77 ms     | 120 ms    |
+| 400     | ~3,800 req/s     | 90 ms     | 180 ms    |
+| 500     | ~4,000 req/s     | 100 ms    | 200 ms    |
+
+1.86 million requests, **0 failures**.
+
+- **Linear region (50–100 users):** doubling users doubles throughput, and latency stays at the network round trip.
+- **Knee at about 150 users:** throughput growth slows and p95 jumps from 57 to 85 ms. Requests start queuing on the server.
+- **Saturation (200+ users):** users grow 2.5× but throughput only about 25%, while p50 and p95 double. Little's Law checks out: at 500 users, 500 / 4,000 req/s ≈ 125 ms per request.
+- **Graceful degradation:** Go serves each connection in its own goroutine, so overload shows up as queuing, not errors.
+
+**Why it struggles: the task's CPU.** CloudWatch shows CPU at ~100% (max 99.9%) during the last steps:
+
+![ECS CPU during the stress test](screenshots/ecs-cpu-stress.png)
+
+Other causes are ruled out: the 4 Locust processes never warned about CPU; memory peaked at 5% (~27 MB; it grows with concurrent connections, not data, since the catalog stays at 100 products); and GET and POST latency distributions are identical at every step, so writers are not blocking readers on the lock.
+
+### Trade-offs: request mix and the data structure
+
+**Which operations are most common?** Reads. Shoppers browse many products for every change to the catalog. That is why the store is a map (O(1) lookup by ID) guarded by a `sync.RWMutex`, which lets many GETs hold the lock at once and gives writers exclusive access.
+
+To test whether the lock matters, I ran 200 users with a 1:1 mix and compared it to the 9:1 mix at the same load:
+
+| Mix                          | Throughput   | p50    | p95     |
+| ---------------------------- | ------------ | ------ | ------- |
+| 9 : 1 (step test, 200 users) | ~3,200 req/s | ~55 ms | ~100 ms |
+| 1 : 1                        | ~2,900 req/s | 56 ms  | 100 ms  |
+
+Raising writes from 10% to 50% left latency unchanged and cost about 10% throughput. GET and POST still had identical distributions (p50 56 ms, p99 170 ms for both), so lock contention is not a factor: the lock is held for about 100 ns per request, a tiny fraction of the per-request CPU cost. The throughput drop comes from POST being more expensive on its own (reading the body, JSON decoding, validation) while CPU is the bottleneck.
+
+So at this scale the choice of lock barely matters; HTTP and JSON handling dominate. A read-write lock would pay off if more work happened under the lock, or with more CPU cores so that readers could truly run in parallel. With 0.25 vCPU there is little real parallelism to exploit.
