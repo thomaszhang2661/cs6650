@@ -12,6 +12,8 @@ Settings come from environment variables:
   PRODUCT_COUNT  product IDs to pick from (default 100, matching SEED_PRODUCTS)
   READ_WEIGHT    relative weight of GET requests (default 9)
   WRITE_WEIGHT   relative weight of POST requests (default 1)
+  ERROR_WEIGHT   relative weight of GETs for IDs that don't exist, which
+                 return 404 (default 0, i.e. off; used for the Part V dashboard)
   WAIT_MAX       max seconds a user waits between requests (default 0 = no wait)
   STEP_LOAD=1    enable the step-load shape below (otherwise use the UI or -u/-r)
   STEP_USERS     users added per step (default 50)
@@ -27,6 +29,7 @@ from locust import FastHttpUser, HttpUser, LoadTestShape, between, constant
 PRODUCT_COUNT = int(os.getenv("PRODUCT_COUNT", "100"))
 READ_WEIGHT = int(os.getenv("READ_WEIGHT", "9"))
 WRITE_WEIGHT = int(os.getenv("WRITE_WEIGHT", "1"))
+ERROR_WEIGHT = int(os.getenv("ERROR_WEIGHT", "0"))
 WAIT_MAX = float(os.getenv("WAIT_MAX", "0"))
 
 
@@ -67,10 +70,32 @@ def post_details(user):
             resp.failure(f"expected 204, got {resp.status_code}")
 
 
-# Task weights decide the read/write mix. Zero-weight tasks are left out.
+def get_missing_product(user):
+    """GET an ID outside the seeded range; the API should answer 404.
+
+    The 404 is the expected answer, so Locust counts it as a success; the
+    server still records it as a non-2xx response in its error metrics.
+    """
+    pid = random.randint(PRODUCT_COUNT + 1, PRODUCT_COUNT + 1000)
+    with user.client.get(
+        f"/products/{pid}",
+        name="GET /products/[missing-id]",
+        catch_response=True,
+    ) as resp:
+        if resp.status_code == 404:
+            resp.success()
+        else:
+            resp.failure(f"expected 404, got {resp.status_code}")
+
+
+# Task weights decide the request mix. Zero-weight tasks are left out.
 TASKS = {
     task: weight
-    for task, weight in ((get_product, READ_WEIGHT), (post_details, WRITE_WEIGHT))
+    for task, weight in (
+        (get_product, READ_WEIGHT),
+        (post_details, WRITE_WEIGHT),
+        (get_missing_product, ERROR_WEIGHT),
+    )
     if weight > 0
 }
 WAIT = between(0, WAIT_MAX) if WAIT_MAX > 0 else constant(0)

@@ -412,3 +412,100 @@ To test whether the lock matters, I ran 200 users with a 1:1 mix and compared it
 Raising writes from 10% to 50% left latency unchanged and cost about 10% throughput. GET and POST still had identical distributions (p50 56 ms, p99 170 ms for both), so lock contention is not a factor: the lock is held for about 100 ns per request, a tiny fraction of the per-request CPU cost. The throughput drop comes from POST being more expensive on its own (reading the body, JSON decoding, validation) while CPU is the bottleneck.
 
 So at this scale the choice of lock barely matters; HTTP and JSON handling dominate. A read-write lock would pay off if more work happened under the lock, or with more CPU cores so that readers could truly run in parallel. With 0.25 vCPU there is little real parallelism to exploit.
+
+## Observability (Part V)
+
+Every request is recorded twice, as Prometheus metrics and as one JSON log line, both carrying the RED signals: **R**ate, **E**rrors (% non-2xx), and **D**uration.
+
+### Running the stack locally
+
+```bash
+cd observability
+docker compose up --build -d
+```
+
+| Service     | URL                                                                           |
+| ----------- | ----------------------------------------------------------------------------- |
+| Product API | http://localhost:8080                                                         |
+| Prometheus  | http://localhost:9090 (targets page: `/targets`)                              |
+| Grafana     | http://localhost:3000 (opens the "Product Service - RED" dashboard, no login) |
+
+The Grafana data source and dashboard are provisioned from files in `observability/grafana/`, so the dashboard exists as soon as the stack starts. The stack is local only; it is not deployed to AWS.
+
+Stop it with `docker compose down`.
+
+### Metrics
+
+The `observe()` middleware in `src/product-service.go` wraps every request and records:
+
+| Metric                          | Type      | Labels                | Signal               |
+| ------------------------------- | --------- | --------------------- | -------------------- |
+| `http_requests_total`           | counter   | method, route, status | Rate                 |
+| `http_request_errors_total`     | counter   | method, route         | Errors (non-2xx)     |
+| `http_request_duration_seconds` | histogram | method, route         | Duration (p50 / p95) |
+
+They are exposed at `GET /metrics`, which Prometheus scrapes every 5 seconds. Design choices:
+
+- **Routes are labeled by template** (`/products/:productId`), never by raw path (`/products/42`). One time series per product ID would grow without bound, the "high cardinality" problem that exhausts Prometheus memory.
+- **Histogram buckets start at 100 µs.** Prometheus's default buckets start at 5 ms, far above this service's sub-millisecond handlers; every request would land in the first bucket and percentiles would be meaningless.
+- **The middleware is outermost**, so it also records the 500s that the recovery middleware writes after a panic.
+- **Error series are initialized at zero**, so the error panel shows 0% instead of "no data" before the first error.
+- Scrapes of `/metrics` itself are not measured.
+
+### Dashboard: idle vs. loaded
+
+The run below uses the Part IV locustfile against the local stack: about 2 minutes idle, 3 minutes of load, then idle again. `ERROR_WEIGHT=1` adds requests for nonexistent products, so the error panels have data:
+
+```bash
+cd loadtest
+ERROR_WEIGHT=1 locust -f locustfile.py --host http://localhost:8080 --headless \
+  -u 50 -r 10 -t 3m FastProductUser
+```
+
+The request mix is 9 valid GETs : 1 POST : 1 GET for a missing ID.
+
+![Grafana RED dashboard](screenshots/grafana-red.png)
+
+- **Rate:** 0 while idle; about 1,200 req/s on the GET route and 120 req/s on POST under load.
+- **Errors:** 10% on the GET route under load, exactly the 1-in-10 GETs that ask for missing IDs; POST stays at 0%. The status-code panel confirms these are all 404s, no 5xx. While idle the panel is empty, because a percentage of zero requests is undefined.
+- **Duration:** time spent inside the server. POST's p95 (about 0.23 ms) is clearly higher than GET's (about 0.1 ms): POST reads the body, decodes JSON, and validates every field. The spike at the start of the run is warm-up: new connections and cold code paths.
+
+Two limits of these numbers:
+
+1. **Histogram resolution.** Most GETs take 7–16 µs according to the logs below, but the dashboard shows a p50 of about 0.05 ms. All those requests fall in the first bucket (0–0.1 ms), and `histogram_quantile` can only interpolate linearly inside a bucket. Percentiles from a histogram are only as precise as its buckets.
+2. **Server time is not user time.** The middleware starts timing when Gin receives the request. Time spent before that, queued in the TCP backlog, waiting for the Go scheduler, or waiting for CPU when the ECS task is throttled, is invisible here. In Part IV, clients saw over 100 ms at saturation while the server-side handler time stayed sub-millisecond. Client-side measurements (Locust, or a load balancer's metrics) are needed to see what users actually experience.
+
+### Request logs
+
+The same RED data, one JSON object per request on stdout:
+
+```bash
+cd observability
+docker compose logs app --no-log-prefix | tail -n 20
+docker compose logs app --no-log-prefix | grep '"status":404' | tail -n 5
+```
+
+Excerpt from the same run:
+
+```json
+{"time":"2026-10-19T04:36:53.576363186Z","level":"INFO","msg":"request","method":"POST","route":"/products/:productId/details","path":"/products/21/details","status":204,"duration_ms":0.212}
+{"time":"2026-10-19T04:36:53.576394261Z","level":"INFO","msg":"request","method":"GET","route":"/products/:productId","path":"/products/99","status":200,"duration_ms":0.014}
+{"time":"2026-10-19T04:36:53.577833927Z","level":"INFO","msg":"request","method":"GET","route":"/products/:productId","path":"/products/30","status":200,"duration_ms":0.133}
+{"time":"2026-10-19T04:36:53.577853875Z","level":"INFO","msg":"request","method":"GET","route":"/products/:productId","path":"/products/96","status":200,"duration_ms":0.013}
+{"time":"2026-10-19T04:36:53.5779386Z","level":"INFO","msg":"request","method":"POST","route":"/products/:productId/details","path":"/products/97/details","status":204,"duration_ms":0.034}
+{"time":"2026-10-19T04:36:53.578764523Z","level":"INFO","msg":"request","method":"GET","route":"/products/:productId","path":"/products/850","status":404,"duration_ms":0.019}
+{"time":"2026-10-19T04:36:53.578053673Z","level":"INFO","msg":"request","method":"GET","route":"/products/:productId","path":"/products/74","status":200,"duration_ms":0.012}
+{"time":"2026-10-19T04:36:53.435062719Z","level":"INFO","msg":"request","method":"GET","route":"/products/:productId","path":"/products/622","status":404,"duration_ms":0.019}
+```
+
+Logs keep what metrics throw away:
+
+- **The exact request.** The dashboard says "10% of GETs return 404"; the logs say which IDs (850, 622, ...), all outside the seeded range 1–100.
+- **Exact durations and outliers.** `/products/30` took 0.133 ms, about 10× a typical GET, likely a GC pause or a scheduling delay. A histogram folds it into a bucket.
+- **Both `route` and `path`.** Metrics can only use the template (cardinality), but each log line is independent, so it can carry the raw path too.
+
+Concurrent requests are logged from different goroutines, so lines are not strictly in time order (note the timestamp going backwards above). Sort by `time` when reading them.
+
+### Dashboard or logs?
+
+**I look at the dashboard to notice that something is wrong and see its shape**: is it one route or all of them, did it start with a deploy, is it errors or latency, is it getting worse. It answers "what and when" at a glance, and works best while the problem is happening. **I go to the logs to find out exactly which requests were affected and why**: the specific IDs, status codes, and slow outliers. They answer "which one" after the fact, even if nobody had Grafana open at the time.
