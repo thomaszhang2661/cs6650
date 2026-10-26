@@ -1,0 +1,31 @@
+time_utc desired running pending | target states
+06:30:05 2	2	0 | healthy=2 
+06:30:23 2	2	0 | healthy=2 
+06:30:41 2	2	0 | healthy=2 
+06:30:59 2	2	0 | healthy=2 
+06:31:17 2	2	0 | healthy=2 
+06:31:35 2	2	0 | healthy=2 
+06:31:54 2	2	0 | healthy=2 
+06:32:09 STOPPED task 34a80c0c63654a4991f6edcec2822656
+06:32:12 STOPPED task d37cd09084974c18972ff1f16f5d71db
+06:32:14 2	1	0 | healthy=2 
+06:32:32 2	0	0 | healthy=2 
+06:32:52 2	0	2 | draining=2 
+06:33:10 2	0	2 | draining=2 healthy=1 
+06:33:28 2	2	0 | healthy=2 
+06:33:47 2	2	0 | healthy=2 
+06:34:06 2	2	0 | healthy=2 
+06:34:25 2	2	0 | healthy=2 
+06:34:42 2	2	0 | healthy=2 
+06:35:00 2	2	0 | healthy=2 
+06:35:18 2	2	0 | healthy=2 
+06:35:36 2	2	0 | healthy=2 
+06:35:54 2	2	0 | healthy=2 
+06:36:12 2	2	0 | healthy=2 
+06:36:30 2	2	0 | healthy=2 
+06:36:47 2	2	0 | healthy=2 
+06:37:05 2	2	0 | healthy=2 
+06:37:23 2	2	0 | healthy=2 
+06:37:41 2	2	0 | healthy=2 
+06:37:59 2	2	0 | healthy=2 
+06:38:16 2	2	0 | healthy=2 

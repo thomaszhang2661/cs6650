@@ -1,0 +1,32 @@
+time_utc desired running pending | target states
+06:39:23 2	2	0 | healthy=2 
+06:39:41 3	2	0 | healthy=2 
+06:39:59 3	2	1 | healthy=2 
+06:40:18 3	2	1 | healthy=3 
+06:40:36 3	3	0 | healthy=3 
+06:40:54 3	3	0 | healthy=3 
+06:41:12 3	3	0 | healthy=3 
+06:41:19 SET UNHEALTHY 44.248.199.146:8080 -> {"healthy":false}
+06:41:19 SET UNHEALTHY 44.244.163.46:8080 -> {"healthy":false}
+06:41:19 SET UNHEALTHY 35.91.94.131:8080 -> {"healthy":false}
+06:41:30 3	3	0 | healthy=3 
+06:41:47 3	3	0 | healthy=3 
+06:42:05 3	3	0 | healthy=3 
+06:42:23 3	3	0 | unhealthy=3 
+06:42:42 3	3	0 | unhealthy=3 
+06:43:00 3	3	3 | unhealthy=3 
+06:43:17 3	3	2 | healthy=3 unhealthy=3 
+06:43:35 3	3	0 | draining=1 healthy=3 unhealthy=2 
+06:43:53 3	3	0 | draining=2 healthy=3 
+06:44:11 3	3	0 | healthy=3 
+06:44:29 3	3	0 | healthy=3 
+06:44:47 3	3	0 | healthy=3 
+06:45:05 3	3	0 | healthy=3 
+06:45:23 3	3	0 | healthy=3 
+06:45:41 3	3	0 | healthy=3 
+06:45:59 3	3	0 | healthy=3 
+06:46:16 3	3	0 | healthy=3 
+06:46:35 3	3	0 | healthy=3 
+06:46:52 3	3	0 | healthy=3 
+06:47:10 3	3	0 | healthy=3 
+06:47:28 3	3	0 | healthy=3 
