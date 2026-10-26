@@ -1,0 +1,11 @@
+global:
+  scrape_interval: 5s       # short interval so load changes show up quickly
+
+scrape_configs:
+  - job_name: product-search
+    # One target per ECS task, written by discover-targets.sh. Prometheus
+    # notices changes to the file by itself, so tasks added by auto scaling
+    # (or stopped in the resilience test) come and go without a restart.
+    file_sd_configs:
+      - files: ["/etc/prometheus/targets/*.json"]
+        refresh_interval: 10s

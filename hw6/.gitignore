@@ -1,0 +1,11 @@
+**.tfvars
+**.tfstate
+**.tfstate.*
+**/.terraform/
+# Written by observability/discover-targets.sh; holds the current task IPs
+observability/targets/*.json
+__pycache__/
+
+# Saved Terraform plans can hold secrets (e.g. the ECR auth token)
+tfplan
+*.tfplan
