@@ -362,7 +362,7 @@
       "id": 7,
       "type": "timeseries",
       "title": "Requests in flight, per task",
-      "description": "Requests being handled right now (sampled every 5 s). By Little's Law, in-flight = throughput x latency, so it rises as soon as requests start queuing: a candidate scaling signal that reacts faster than one-minute CPU averages.",
+      "description": "Requests Go is handling right now (sampled every 5 s). It counts only requests Go has already read: waiting in the kernel socket buffer or during CPU throttling is invisible here, so it stays near 0 even when client latency doubles (Little's Law: ~1,000 req/s x 0.25 ms in-server time ≈ 0.25). Queuing has to be measured outside the process: ALB TargetResponseTime or the client.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"

@@ -400,8 +400,12 @@ var (
 		},
 	}, []string{"method", "route"})
 
-	// Requests being handled right now. By Little's Law it rises as soon as
-	// requests start queuing, so it is a candidate scaling signal next to CPU.
+	// Requests being handled right now. It counts only requests Go has already
+	// read: requests waiting in the kernel socket buffer, or while the task's
+	// CPU quota is throttled, are invisible to it. In the HW6 load tests it
+	// stayed near 0 (Little's Law: ~1,000 req/s x 0.25 ms ≈ 0.25) even as
+	// client latency doubled, so it is not a usable queuing or scaling signal
+	// here; queuing has to be measured outside the process (ALB or client).
 	httpInFlight = promauto.NewGauge(prometheus.GaugeOpts{
 		Name: "http_requests_in_flight",
 		Help: "HTTP requests currently being handled.",

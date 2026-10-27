@@ -71,7 +71,7 @@ The server starts listening only after seeding finishes (about 150 ms), so `/hea
 | ------------------------------- | --------------------------------------------------------------------------------------- |
 | `search_duration_seconds`       | Search loop time alone: stays flat under load while request time grows                  |
 | `search_products_checked_total` | Divided by the number of searches it must be exactly 100: the bounded-iteration check    |
-| `http_requests_in_flight`       | Requests being handled now; it rises the moment requests queue (Little's Law)            |
+| `http_requests_in_flight`       | Requests being handled now. Measured: it stays near 0 under load, because queuing happens before Go reads the request (kernel buffer, CPU throttling) |
 | `process_cpu_seconds_total`     | Built into the Go client (Linux only); per-task CPU every 5 s instead of per minute       |
 
 ## Running locally
