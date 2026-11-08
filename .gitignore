@@ -40,3 +40,47 @@ cs6650/
 
 # 备份文件
 *.bak
+*.swp
+*.swo
+*~
+
+# IDE / 编辑器
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# Office / 文档
+*.docx
+*.xlsx
+*.pptx
+*.doc
+*.xls
+*.ppt
+
+# 日志文件
+*.log
+logs/
+
+# 临时文件
+*.tmp
+*.temp
+*.cache
+.cache/
+
+# Go 相关
+vendor/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Node / npm (如需前端)
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# 输出和报告
+report/
+output/
+dist/

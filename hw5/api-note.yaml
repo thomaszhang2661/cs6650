@@ -1,0 +1,862 @@
+# =============================================================================
+# api.yaml 中文注释版（学习用，不影响原文件）
+#
+# 读法提示：
+#   - YAML 靠缩进表示层级，"key: value" 是键值对，"- " 开头是列表项，"#" 后面是注释
+#   - 整份文件分成几大块：openapi / info / servers / paths / components / security / tags
+#   - 最重要的是 paths（所有接口）和 components（可复用的数据结构）
+# =============================================================================
+
+openapi: 3.0.3 # 使用的 OpenAPI 规范版本，决定了下面能写哪些关键字
+info: # API 的元信息，给人看的说明，不影响实现
+  title: E-commerce API
+  description: API for managing products, shopping carts, warehouse operations, and credit card processing
+  version: 1.0.0 # 这份 API 自己的版本号（不是 OpenAPI 的版本）
+  contact:
+    name: API Support
+    email: support@example.com
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers: # API 部署在哪里。下面 paths 里的路径都拼在这个地址后面
+  - url: https://api.example.com/v1 # 生产环境。注意末尾的 /v1：完整路径是 /v1/products/...
+    description: Production server # 我们的实现没加 /v1 前缀，这次作业只要求 Product 接口
+  - url: https://staging-api.example.com/v1 # 预发布环境，上线前在这里测试
+    description: Staging server
+
+paths: # ===== 所有接口都在这里 =====
+  # ---------------------------------------------------------------------------
+  # Product 服务：本次作业实现的部分
+  # ---------------------------------------------------------------------------
+  /products/{productId}: # 路径。{productId} 是路径参数，例如 /products/42
+    get: # HTTP 方法。GET：只读，安全（不改数据），幂等
+      tags:
+        - Products # 分组标签，Swagger Editor 用它把接口归类显示
+      summary: Get product by ID # 一句话说明
+      description: Retrieve a product's details using its unique identifier
+      operationId: getProduct # 这个操作的唯一名字，代码生成器会拿它当函数名
+      parameters: # 参数列表
+        - name: productId
+          in: path # 参数位置：path / query / header / cookie 四选一
+          required: true # path 参数必须是 required
+          description: Unique identifier for the product
+          schema: # 参数的类型和约束
+            type: integer
+            format: int32 # 32 位整数，最大约 21 亿。实现里用 strconv.ParseInt(raw, 10, 32)
+            minimum: 1 # 必须 >= 1。实现里检查 id < 1
+      responses: # 所有可能的响应。客户端只会为这里列出的状态码写处理逻辑
+        "200": # 状态码要加引号，YAML 里键名写成字符串
+          description: Product found successfully
+          content:
+            application/json: # 响应体格式（对应响应头 Content-Type）
+              schema:
+                $ref:
+                  "#/components/schemas/Product" # 引用：结构见下面 components 里的 Product
+                  # '#' 表示当前文件，后面是路径
+        "404": # 商品不存在
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500": # 服务器内部错误
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        # 注意：GET 没有定义 400！
+        # 所以 /products/abc 或 /products/0 这种非法 ID，我们的实现返回 404 而不是 400，
+        # 避免返回契约之外的状态码。
+
+  /products/{productId}/details:
+    post: # POST：会修改数据。HTTP 语义上 POST 不保证幂等，
+      # 但我们的实现是"设置为某值"，所以实际是幂等的
+      tags:
+        - Products
+      summary: Add product details
+      description:
+        Add or update detailed information for a specific product
+        # "add or update"，但下面又列了 404，
+        # 说明它针对的是"已经存在的商品"，所以我们预置了商品目录
+      operationId: addProductDetails
+      parameters:
+        - name: productId # 和 GET 一样的路径参数
+          in: path
+          required: true
+          description: Unique identifier for the product
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+      requestBody: # POST 比 GET 多了请求体
+        required: true # 必须带 body。空 body -> 400
+        content:
+          application/json: # 请求体格式（对应请求头 Content-Type）
+            schema:
+              $ref:
+                "#/components/schemas/Product" # 请求体也是完整的 Product 对象
+                # 规范没说路径 ID 和 body 里的 product_id 不一致怎么办，
+                # 我们的实现返回 400
+      responses:
+        "204": # 204 No Content：成功，但没有响应体
+          description:
+            Product details added successfully
+            # 注意这里没有 content 字段，因为 204 不带响应体
+            # 不用 201，因为没有在新的 URI 上创建资源
+        "400": # 只有 POST 有 400：因为只有它有请求体需要校验
+          description: Invalid input data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  # ---------------------------------------------------------------------------
+  # Shopping Cart 服务：购物车。三个接口串起来是 "建车 -> 加商品 -> 结账"
+  # 和 Product 不同，这几个接口的请求体结构直接写在接口里（内联），没有用 $ref
+  # ---------------------------------------------------------------------------
+  /shopping-carts:
+    post: # 创建购物车。不幂等！每调用一次就多一个新购物车
+      # 超时后不能盲目重试，标准解法是幂等键（Idempotency-Key 请求头）
+      tags:
+        - Shopping Cart
+      summary: Create a new shopping cart
+      description: Create a new shopping cart for a customer
+      operationId: createShoppingCart
+      # parameters:                          # 新增：请求头参数
+      #   - name: Idempotency-Key
+      #     in: header
+      #     required: true                   # 创建购物车必须带幂等键
+      #     description: >
+      #       Client-generated unique key (e.g. a UUID). Retrying with the same key
+      #       returns the original result instead of creating another cart.
+      #     schema:
+      #       type: string
+      #       minLength: 1
+      #       maxLength: 255
+      #     example: "7f3a2c1e-9b4d-4e8a-a1f0-3c5d6e7f8a9b"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: # 内联定义的请求体：只有一个字段
+              type: object
+              required:
+                - customer_id
+              properties:
+                customer_id:
+                  type: integer
+                  format: int32
+                  minimum: 1
+                  description: Unique identifier for the customer
+      responses:
+        "201": # 201 Created：创建了新资源。这里才是 201 的正确用法
+          description: Shopping cart created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  shopping_cart_id: # 服务器分配的新购物车 ID，客户端后续请求要用它
+                    type: integer
+                    format: int32
+                    description: Unique identifier for the created shopping cart
+        "400":
+          description: Invalid input data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        # 没有 404：创建操作不针对已有资源，所以不存在"找不到"
+
+  # /shopping-carts/{shoppingCartId}/items/{productId}:   # 商品 ID 从请求体移到了路径里
+  #   put:                                                 # 方法从 POST 改成 PUT
+  #     summary: Set the quantity of a product in the cart
+  #     operationId: setCartItemQuantity
+  #     parameters:
+  #       - name: shoppingCartId
+  #         in: path
+  #         required: true
+  #         schema:
+  #           type: integer
+  #           format: int32
+  #           minimum: 1
+  #       - name: productId
+  #         in: path
+  #         required: true
+  #         schema:
+  #           type: integer
+  #           format: int32
+  #           minimum: 1
+  #     requestBody:
+  #       required: true
+  #       content:
+  #         application/json:
+  #           schema:
+  #             type: object
+  #             required:
+  #               - quantity
+  #             properties:
+  #               quantity:
+  #                 type: integer
+  #                 format: int32
+  #                 minimum: 1
+  #                 description: The new quantity of this product in the cart
+  #     responses:
+  #       '204':
+  #         description: Quantity set
+  #       # 400、404、500 不变
+  /shopping-carts/{shoppingCartId}/items:
+    post: # 往购物车里加商品。不幂等：同样的请求发两次，数量会加两次
+      tags:
+        - Shopping Cart
+      summary: Add items to shopping cart
+      description: Add products with specified quantities to a shopping cart
+      operationId: addItemsToCart
+      parameters:
+        - name: shoppingCartId
+          in: path
+          required: true
+          description: Unique identifier for the shopping cart
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - product_id
+                - quantity
+              properties:
+                product_id: # 要加的商品。这里需要去 Product 服务确认商品存在
+                  type: integer # -> 服务之间产生了依赖
+                  format: int32
+                  minimum: 1
+                  description: Unique identifier for the product
+                quantity:
+                  type: integer
+                  format: int32
+                  minimum: 1 # 至少加 1 个
+                  description: Number of items to add
+      responses:
+        "204":
+          description: Items added to cart successfully
+        "400":
+          description: Invalid input data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404": # 购物车或商品不存在，两种情况共用一个 404
+          description: Shopping cart or product not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /shopping-carts/{shoppingCartId}/checkout:
+    post: # 结账。整个系统最复杂的一步：
+      # 可能要预留库存、调用支付、生成订单，涉及多个服务
+      tags:
+        - Shopping Cart
+      summary: Checkout shopping cart
+      description: Process checkout for a shopping cart
+      operationId: checkoutCart
+      parameters:
+        - name: shoppingCartId
+          in: path
+          required: true
+          description: Unique identifier for the shopping cart
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+      # 没有 requestBody：只需要路径里的购物车 ID
+      responses:
+        "200": # 返回新生成的订单 ID
+          description: Checkout processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  order_id:
+                    type: integer
+                    format: int32
+                    description: Unique identifier for the created order
+        "400": # 注意描述是 "状态不对"，不是 "输入不对"：
+          description: Invalid shopping cart state # 例如购物车是空的、或者已经结过账了
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Shopping cart not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  # ---------------------------------------------------------------------------
+  # Warehouse 服务：库存。分成 "预留" 和 "发货" 两步
+  # 为什么分两步？下单时先锁住库存（reserve），防止同一件货卖给两个人；
+  # 付款成功后才真正出库（ship）。如果付款失败，预留可以释放。
+  # 这是分布式系统里常见的"两阶段"思路。
+  # ---------------------------------------------------------------------------
+
+  # # 批量预留接口
+  #   /warehouse/reserve:
+  #   post:
+  #     tags:
+  #       - Warehouse
+  #     summary: Reserve inventory for multiple products
+  #     description: >
+  #       Atomically reserve inventory for one or more products.
+  #       Either every item is reserved, or none is.
+  #     operationId: reserveInventory
+  #     requestBody:
+  #       required: true
+  #       content:
+  #         application/json:
+  #           schema:
+  #             type: object
+  #             required:
+  #               - items
+  #             properties:
+  #               items:                       # 字段名：要预留的商品列表
+  #                 type: array
+  #                 minItems: 1                # 至少一种商品
+  #                 maxItems: 100              # 上限：限制单次请求的工作量和持锁时间
+  #                 items:                     # OpenAPI 关键字：数组中每个元素的结构
+  #                   $ref: '#/components/schemas/ReservationItem'
+  #           example:                         # 一个完整的请求示例，Swagger Editor 会显示
+  #             items:
+  #               - product_id: 1
+  #                 quantity: 1
+  #               - product_id: 2
+  #                 quantity: 2
+  #               - product_id: 3
+  #                 quantity: 1
+  #     responses:
+  #       '201':                               # 创建了一份新的预留，所以用 201
+  #         description: All items reserved
+  #         content:
+  #           application/json:
+  #             schema:
+  #               $ref: '#/components/schemas/Reservation'
+  #       '400':
+  #         description: >
+  #           Invalid input, or at least one item has insufficient inventory.
+  #           Nothing was reserved; details lists the items that failed.
+  #         content:
+  #           application/json:
+  #             schema:
+  #               $ref: '#/components/schemas/Error'
+  #       '404':
+  #         description: At least one product does not exist. Nothing was reserved.
+  #         content:
+  #           application/json:
+  #             schema:
+  #               $ref: '#/components/schemas/Error'
+  #       '500':
+  #         description: Internal server error
+  #         content:
+  #           application/json:
+  #             schema:
+  #               $ref: '#/components/schemas/Error'
+
+  # 撤下预留
+  # /warehouse/reservations/{reservationId}:
+  #   delete:
+  #     tags:
+  #       - Warehouse
+  #     summary: Release a reservation
+  #     description: >
+  #       Return the reserved inventory to the available pool.
+  #       Idempotent: releasing a reservation that was already released
+  #       or has expired succeeds without changing anything.
+  #     operationId: releaseReservation
+  #     parameters:
+  #       - name: reservationId
+  #         in: path
+  #         required: true
+  #         description: ID returned when the reservation was created
+  #         schema:
+  #           type: string
+  #     responses:
+  #       '204':                       # 释放成功；或者本来就已经释放、已经过期
+  #         description: Reservation released (or was already released or expired)
+  #       '404':                       # 从来不存在这个 ID
+  #         description: Reservation not found
+  #         content:
+  #           application/json:
+  #             schema:
+  #               $ref: '#/components/schemas/Error'
+  #       '409':                       # 已经发货了，不能再释放
+  #         description: Reservation already shipped and cannot be released
+  #         content:
+  #           application/json:
+  #             schema:
+  #               $ref: '#/components/schemas/Error'
+  #       '500':
+  #         description: Internal server error
+  #         content:
+  #           application/json:
+  #             schema:
+  #               $ref: '#/components/schemas/Error'
+  /warehouse/reserve:
+    post:
+      tags:
+        - Warehouse
+      summary: Reserve product inventory
+      description: Reserve a specified quantity of a product in the warehouse
+      operationId: reserveInventory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - product_id
+                - quantity
+              properties:
+                product_id:
+                  type: integer
+                  format: int32
+                  minimum: 1
+                  description: Unique identifier for the product
+                quantity:
+                  type: integer
+                  format: int32
+                  minimum: 1
+                  description: Quantity to reserve
+      responses:
+        "204":
+          description: Inventory reserved successfully
+        "400": # 库存不足也归在 400 里（也有人会用 409 Conflict）
+          description: Invalid input data or insufficient inventory
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      # 并发要点：两个顾客同时预留最后一件商品，"检查库存够不够 + 扣减"必须是原子的，
+      # 和我们 UpdateExisting 里把"检查存在 + 写入"放在同一把锁里是同一个道理
+
+  # 批量ship
+  # /warehouse/reservations/{reservationId}/ship:
+  #   post:
+  #     tags:
+  #       - Warehouse
+  #     summary: Ship a reservation
+  #     description: >
+  #       Ship every item in the reservation, turning reserved inventory into
+  #       shipped inventory. Idempotent: shipping an already-shipped reservation
+  #       succeeds without changing anything.
+  #     operationId: shipReservation
+  #     parameters:
+  #       - name: reservationId
+  #         in: path
+  #         required: true
+  #         description: ID returned when the reservation was created
+  #         schema:
+  #           type: string
+  #     # 没有 requestBody：要发什么，由 reservationId 决定
+  #     responses:
+  #       '204':                       # 发货成功；或者之前已经发过了
+  #         description: Reservation shipped (or was already shipped)
+  #       '404':
+  #         description: Reservation not found
+  #         content:
+  #           application/json:
+  #             schema:
+  #               $ref: '#/components/schemas/Error'
+  #       '409':                       # 已释放或已过期，库存不再属于这笔预留
+  #         description: Reservation was released or has expired and cannot be shipped
+  #         content:
+  #           application/json:
+  #             schema:
+  #               $ref: '#/components/schemas/Error'
+  #       '500':
+  #         description: Internal server error
+  #         content:
+  #           application/json:
+  #             schema:
+  #               $ref: '#/components/schemas/Error'
+  /warehouse/ship:
+    post:
+      tags:
+        - Warehouse
+      summary: Ship product
+      description: Process shipping for a specified quantity of a product
+      operationId: shipProduct
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - product_id
+                - quantity
+              properties:
+                product_id:
+                  type: integer
+                  format: int32
+                  minimum: 1
+                  description: Unique identifier for the product
+                quantity:
+                  type: integer
+                  format: int32
+                  minimum: 1
+                  description: Quantity to ship
+      responses:
+        "204":
+          description: Product shipped successfully
+        "400": # 发货数量不能超过已预留的数量：ship 依赖之前的 reserve
+          description: Invalid input data or insufficient reserved inventory
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  # ---------------------------------------------------------------------------
+  # Payments 服务：信用卡支付。整份 API 里风险最高的接口
+  # ---------------------------------------------------------------------------
+
+  # 优化后支付接口
+  # Payments
+  # # ---------------------------------------------------------------------------
+  # /payments/checkout:
+  #   post:
+  #     tags:
+  #       - Payments
+  #     summary: Pay for a shopping cart
+  #     description: >
+  #       Charge the cart's total using a payment token. Two layers prevent
+  #       double charging: retries with the same Idempotency-Key return the
+  #       original result, and a cart can be paid successfully at most once
+  #       no matter which key is used. The amount is computed by the server
+  #       from the cart, never taken from the client.
+  #     operationId: processPayment
+  #     parameters:
+  #       - $ref: '#/components/parameters/IdempotencyKey'   # 【改动】扣款绝不能重复
+  #     requestBody:
+  #       required: true
+  #       content:
+  #         application/json:
+  #           schema:
+  #             type: object
+  #             required:
+  #               - payment_token
+  #               - shopping_cart_id
+  #             properties:
+  #               # 【改动】原来直接接收 credit_card_number。真实系统中卡号是高度敏感的数据，
+  #               # 经过自己的服务器就要承担 PCI DSS 合规的全部责任。常见做法是：
+  #               # 浏览器把卡号直接发给支付网关（比如 Stripe），换回一个令牌，
+  #               # 我们的服务器只接触令牌，永远看不到卡号。
+  #               payment_token:
+  #                 type: string
+  #                 minLength: 1
+  #                 maxLength: 255
+  #                 description: Token from the payment gateway representing the card
+  #                 example: "tok_visa_4242"
+  #               shopping_cart_id:
+  #                 type: integer
+  #                 format: int32
+  #                 minimum: 1
+  #                 description: Unique identifier for the shopping cart
+  #               # 【注意】请求里没有金额。金额由服务器根据购物车计算，
+  #               # 否则客户端可以自己改一个更低的价格。
+  #     responses:
+  #       '200':
+  #         description: Payment succeeded
+  #         content:
+  #           application/json:
+  #             schema:
+  #               type: object
+  #               required:
+  #                 - transaction_id
+  #                 - amount_cents
+  #                 - currency
+  #               properties:
+  #                 # 【改动】去掉了原版的 success 布尔字段：失败已经用 402 表示，
+  #                 # 200 里再出现 success: false 会和 402 自相矛盾。
+  #                 transaction_id:
+  #                   type: string
+  #                   description: Unique transaction identifier, used for refunds and reconciliation
+  #                 amount_cents:               # 【改动】金额用整数"分"，避免浮点数误差
+  #                   type: integer
+  #                   format: int64
+  #                   minimum: 0
+  #                   description: Amount charged, in the smallest currency unit
+  #                 currency:
+  #                   type: string
+  #                   pattern: '^[A-Z]{3}$'     # ISO 4217 货币代码，例如 USD
+  #                   example: USD
+  #       '400':
+  #         $ref: '#/components/responses/BadRequest'
+  #       '401':
+  #         $ref: '#/components/responses/Unauthorized'
+  #       '402':
+  #         description: Payment declined by the card issuer. The customer may retry with another card.
+  #         content:
+  #           application/json:
+  #             schema:
+  #               $ref: '#/components/schemas/Error'
+  #       '404':
+  #         $ref: '#/components/responses/NotFound'
+  #       '409':
+  #         description: >
+  #           The cart has already been paid, or the Idempotency-Key is in use
+  #           by a request that has not finished or had a different body.
+  #         content:
+  #           application/json:
+  #             schema:
+  #               $ref: '#/components/schemas/Error'
+  #       '500':
+  #         $ref: '#/components/responses/InternalError'
+
+  # =============================================================================
+  /payments/checkout:
+    post: # 绝对不能重复执行：重复就是重复扣款。最需要幂等键的地方
+      tags:
+        - Payments
+      summary: Process credit card payment
+      description: Process payment for a shopping cart using credit card information
+      operationId: processPayment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - credit_card_number
+                - shopping_cart_id
+              properties:
+                credit_card_number:
+                  type:
+                    string # 卡号用字符串而不是整数：19 位超出 int64 范围，
+                    # 而且开头的 0 不能丢
+                  pattern: "^[0-9]{13,19}$" # 正则校验：只能是 13 到 19 位数字
+                  description: Credit card number (13-19 digits)
+                  example: "4111111111111111" # 业界通用的 Visa 测试卡号，不是真卡
+                  # 真实系统里卡号属于敏感数据（PCI DSS 合规要求），
+                  # 绝不能写进日志，通常也不经过自己的服务器，而是交给支付网关处理
+                shopping_cart_id:
+                  type: integer
+                  format: int32
+                  minimum: 1
+                  description: Unique identifier for the shopping cart
+      responses:
+        "200":
+          description: Payment processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: # 是否成功
+                    type: boolean
+                    description: Whether the payment was successful
+                  transaction_id: # 交易流水号，对账和退款时要用
+                    type: string
+                    description: Unique transaction identifier
+        "400": # 卡号格式不对等
+          description: Invalid payment information
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "402": # 402 Payment Required：全文件唯一出现的特殊状态码
+          description: Payment declined # 表示请求格式没问题，但银行拒绝了（余额不足、卡被冻结等）
+          content: # 和 400 的区别：400 是"你发错了"，402 是"发对了但付不了"
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Shopping cart not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+# =============================================================================
+# components：可复用的定义，上面用 $ref 引用的都在这里
+# =============================================================================
+components:
+  schemas:
+    Product: # 商品的数据模型。GET 的响应体和 POST 的请求体都用它
+      type: object
+      required: # 6 个字段全部必填。缺任何一个 -> 400
+        - product_id
+        - sku
+        - manufacturer
+        - category_id
+        - weight
+        - some_other_id
+      properties:
+        product_id:
+          type: integer
+          format: int32
+          minimum: 1
+          description: Unique identifier for the product
+          example: 12345 # example 只是示例值，用于生成文档，不是校验规则
+        sku: # SKU = Stock Keeping Unit，库存单位编码
+          type: string
+          minLength: 1 # 不能是空字符串
+          maxLength: 100
+          description:
+            Stock Keeping Unit - unique product code
+            # 描述说它是"unique"，但规范没定义冲突时返回什么（比如 409）
+          example: "ABC-123-XYZ"
+        manufacturer:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Product manufacturer name
+          example: "Acme Corporation"
+        category_id:
+          type: integer
+          format: int32
+          minimum: 1
+          description: Product category identifier
+          example: 456
+        weight:
+          type: integer
+          format: int32
+          minimum:
+            0 # 唯一允许为 0 的字段！
+            # 所以实现时要区分"没传"和"传了 0"，我们用了指针字段 *int32
+          description: Product weight in grams # 单位是克
+          example: 1250
+        some_other_id:
+          type: integer
+          format: int32
+          minimum: 1
+          description: Additional identifier for product
+          example: 789
+      # 没写 additionalProperties，默认是 true：允许请求体里有规范之外的字段，我们的实现会忽略它们
+      # 也没有字段标 nullable，所以字段值为 null 时我们当作缺失处理
+
+    Error: # 统一的错误格式。所有 4xx 和 5xx 响应都用它，
+      type: object # 客户端只需要写一套错误处理逻辑
+      required:
+        - error # 这两个必填
+        - message
+      properties:
+        error: # 给程序读的错误码，方便客户端用 switch 判断
+          type: string
+          description: Error code
+          example: "INVALID_INPUT"
+        message: # 给人读的说明
+          type: string
+          description: Human-readable error message
+          example: "The provided input data is invalid"
+        details: # 可选的补充信息，比如具体哪个字段出错
+          type: string # Go 结构体里给它加了 omitempty，为空时不输出
+          description: Additional error details
+          example: "Product ID must be a positive integer"
+
+  securitySchemes: # 定义了两种认证方式
+    ApiKeyAuth: # 方式一：请求头里带 X-API-Key: <密钥>
+      type: apiKey
+      in: header
+      name: X-API-Key
+    BearerAuth: # 方式二：请求头里带 Authorization: Bearer <JWT 令牌>
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+security: # 全局认证要求，应用到所有接口
+  - ApiKeyAuth: [] # 这是一个列表，列表项之间是"或"的关系：
+  - BearerAuth: [] # 满足其中一种就行
+  # 但没有任何接口定义 401 / 403，作业也不要求认证，所以我们没实现
+  # 真要实现的话，会加一个认证中间件，放在洋葱的外层
+
+tags: # 分组说明，Swagger Editor 用它组织显示
+  - name: Products
+    description: Product management operations
+  - name: Shopping Cart
+    description: Shopping cart operations
+  - name: Warehouse
+    description: Warehouse and inventory operations
+  - name: Payments
+    description: Payment processing operations
+
+# =============================================================================
+# 整体看：这份 API 描述了一个下单流程
+#
+#   建购物车 -> 加商品 -> 结账 -> 预留库存 -> 付款 -> 发货
+#   (Cart)     (Cart)   (Cart)  (Warehouse) (Payment) (Warehouse)
+#
+# 四组接口天然对应四个可以独立部署、独立扩容的服务。
+# 它们之间的调用关系、失败时如何回滚（比如付款失败要释放预留的库存）、
+# 以及哪些操作需要幂等，就是 Part V 那道"可扩展后端设计"题要讨论的内容。
+# =============================================================================
