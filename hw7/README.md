@@ -1,5 +1,7 @@
 # HW7 Part II: synchronous vs asynchronous order processing
 
+**The written report is [`REPORT.pdf`](REPORT.pdf)** (source `REPORT.md`). This README covers how the code is built, deployed and measured.
+
 ```
 Sync:   Locust → ALB → order-receiver ── payment (3 s, one at a time) ──→ 200
 Async:  Locust → ALB → order-receiver → SNS order-processing-events → 202 (< 100 ms)
@@ -113,6 +115,8 @@ The 100-worker peak reads ≈ 750 in CloudWatch against 1,420 computed: it laste
 ## Part III: Lambda instead of SQS + workers
 
 `lambda/` is a Go function (`provided.al2`, 512 MB, 3 s payment) subscribed straight to the `order-processing-events` topic. The subscription is created only with `-var enable_lambda=true`; leave it off for any Locust test.
+
+**Runtime note:** `provided.al2` is what the assignment asks for, and all the measurements below use it, but it is already deprecated: Amazon Linux 2 reached end of life on 2026-06-30, the runtime was deprecated on 2026-07-31 (no more security patches; the console no longer offers it), and the API blocks creating new functions with it from 2027-07-29 ([AWS Lambda runtimes](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html)). Terraform could still create it in November 2026. For anything beyond this assignment, use `provided.al2023` (supported until 2029): the same Go binary runs unchanged, so it is only `-var lambda_runtime=provided.al2023`.
 
 ```bash
 ../lambda/build.sh
