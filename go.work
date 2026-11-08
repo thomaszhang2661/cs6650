@@ -4,4 +4,7 @@ use (
 	./hello
 	./hw01a/web-service-gin
 	./hw4/mapreduce
+	./hw5/src
+	./hw7/lambda
+	./hw7/src
 )
