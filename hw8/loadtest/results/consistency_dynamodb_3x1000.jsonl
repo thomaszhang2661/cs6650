@@ -1,0 +1,3 @@
+{"add_then_get":{"max_ms_until_visible":4.3,"stale_reads":4},"concurrent_adds":{"final_quantity":50,"lost_updates":0,"writers":50},"consistent_read":false,"create_then_get":{"max_ms_until_visible":0,"stale_reads":0},"store":"dynamodb","trials":1000}
+{"add_then_get":{"max_ms_until_visible":3.355,"stale_reads":3},"concurrent_adds":{"final_quantity":50,"lost_updates":0,"writers":50},"consistent_read":false,"create_then_get":{"max_ms_until_visible":2.76,"stale_reads":2},"store":"dynamodb","trials":1000}
+{"add_then_get":{"max_ms_until_visible":0,"stale_reads":0},"concurrent_adds":{"final_quantity":50,"lost_updates":0,"writers":50},"consistent_read":false,"create_then_get":{"max_ms_until_visible":27.003,"stale_reads":2},"store":"dynamodb","trials":1000}

@@ -1,0 +1,74 @@
+{
+ "mysql": {
+  "label": "MySQL, 2 tasks \u00d7 20 conns",
+  "ops": 104000,
+  "ok": 104000,
+  "seconds": 154.0,
+  "ops_per_s": 675,
+  "avg": 147.6,
+  "p50": 99.5,
+  "p95": 361.5,
+  "p99": 576.9,
+  "store_avg": 72.3
+ },
+ "mysql_4tasks": {
+  "label": "MySQL, 4 tasks \u00d7 14 conns",
+  "ops": 104000,
+  "ok": 104000,
+  "seconds": 114.9,
+  "ops_per_s": 906,
+  "avg": 110.1,
+  "p50": 75.6,
+  "p95": 293.4,
+  "p99": 502.9,
+  "store_avg": 58.4
+ },
+ "mysql_4tasks_lor": {
+  "label": "MySQL, 4 \u00d7 14, least-outstanding routing",
+  "ops": 104000,
+  "ok": 104000,
+  "seconds": 116.8,
+  "ops_per_s": 890,
+  "avg": 112.1,
+  "p50": 97.7,
+  "p95": 218.2,
+  "p99": 345.8,
+  "store_avg": 53.5
+ },
+ "dynamodb": {
+  "label": "DynamoDB, 2 tasks",
+  "ops": 104000,
+  "ok": 104000,
+  "seconds": 134.8,
+  "ops_per_s": 772,
+  "avg": 129.5,
+  "p50": 95.5,
+  "p95": 296.0,
+  "p99": 379.1,
+  "store_avg": 39.1
+ },
+ "dynamodb_4tasks": {
+  "label": "DynamoDB, 4 tasks",
+  "ops": 104000,
+  "ok": 104000,
+  "seconds": 77.8,
+  "ops_per_s": 1337,
+  "avg": 74.7,
+  "p50": 61.6,
+  "p95": 140.1,
+  "p99": 247.9,
+  "store_avg": 8.6
+ },
+ "memory": {
+  "label": "memory, 1 task",
+  "ops": 104000,
+  "ok": 104000,
+  "seconds": 61.0,
+  "ops_per_s": 1706,
+  "avg": 58.5,
+  "p50": 52.9,
+  "p95": 93.0,
+  "p99": 170.2,
+  "store_avg": 0.0
+ }
+}

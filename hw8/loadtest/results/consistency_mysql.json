@@ -1,0 +1,46 @@
+{
+ "store": "mysql",
+ "server_side": {
+  "consistent_read=false": {
+   "add_then_get": {
+    "max_ms_until_visible": 0,
+    "stale_reads": 0
+   },
+   "concurrent_adds": {
+    "final_quantity": 20,
+    "lost_updates": 0,
+    "writers": 20
+   },
+   "consistent_read": false,
+   "create_then_get": {
+    "max_ms_until_visible": 0,
+    "stale_reads": 0
+   },
+   "store": "mysql",
+   "trials": 200
+  },
+  "consistent_read=true": {
+   "add_then_get": {
+    "max_ms_until_visible": 0,
+    "stale_reads": 0
+   },
+   "concurrent_adds": {
+    "final_quantity": 20,
+    "lost_updates": 0,
+    "writers": 20
+   },
+   "consistent_read": true,
+   "create_then_get": {
+    "max_ms_until_visible": 0,
+    "stale_reads": 0
+   },
+   "store": "mysql",
+   "trials": 200
+  }
+ },
+ "through_alb": {
+  "trials": 100,
+  "create_then_get_stale": 0,
+  "add_then_get_stale": 0
+ }
+}

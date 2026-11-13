@@ -1,0 +1,1 @@
+{"add_then_get":{"max_ms_until_visible":0,"stale_reads":0},"concurrent_adds":{"final_quantity":50,"lost_updates":0,"writers":50},"consistent_read":false,"create_then_get":{"max_ms_until_visible":0,"stale_reads":0},"store":"mysql","trials":1000}

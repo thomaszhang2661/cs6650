@@ -1,0 +1,2 @@
+{"pool":{"idle":20,"in_use":0,"max_idle_closed":0,"max_lifetime_closed":0,"max_open":20,"open":20,"wait_count":496,"wait_ms":71292},"store":"mysql"}
+{"pool":{"idle":20,"in_use":0,"max_idle_closed":0,"max_lifetime_closed":0,"max_open":20,"open":20,"wait_count":81,"wait_ms":584},"store":"mysql"}

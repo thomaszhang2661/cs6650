@@ -1,0 +1,66 @@
+{
+ "a600eea0bddb4a58a7769efb5f4337cb": {
+  "az": "us-west-2a",
+  "pool": {
+   "idle": 14,
+   "in_use": 0,
+   "max_idle_closed": 0,
+   "max_lifetime_closed": 0,
+   "max_open": 14,
+   "open": 14,
+   "server_max_connections": 61,
+   "wait_count": 11905,
+   "wait_ms": 204837
+  },
+  "store": "mysql",
+  "task": "a600eea0bddb4a58a7769efb5f4337cb"
+ },
+ "c7f0028d8767441dbb9b005992510eac": {
+  "az": "us-west-2b",
+  "pool": {
+   "idle": 14,
+   "in_use": 0,
+   "max_idle_closed": 0,
+   "max_lifetime_closed": 0,
+   "max_open": 14,
+   "open": 14,
+   "server_max_connections": 61,
+   "wait_count": 12931,
+   "wait_ms": 222903
+  },
+  "store": "mysql",
+  "task": "c7f0028d8767441dbb9b005992510eac"
+ },
+ "a5b04e696bfd432b992b2b230e4b9e5b": {
+  "az": "us-west-2a",
+  "pool": {
+   "idle": 14,
+   "in_use": 0,
+   "max_idle_closed": 0,
+   "max_lifetime_closed": 0,
+   "max_open": 14,
+   "open": 14,
+   "server_max_connections": 61,
+   "wait_count": 12002,
+   "wait_ms": 203819
+  },
+  "store": "mysql",
+  "task": "a5b04e696bfd432b992b2b230e4b9e5b"
+ },
+ "c3cc98e852d24658862b0d6df4104493": {
+  "az": "us-west-2b",
+  "pool": {
+   "idle": 14,
+   "in_use": 0,
+   "max_idle_closed": 0,
+   "max_lifetime_closed": 0,
+   "max_open": 14,
+   "open": 14,
+   "server_max_connections": 61,
+   "wait_count": 28986,
+   "wait_ms": 2386114
+  },
+  "store": "mysql",
+  "task": "c3cc98e852d24658862b0d6df4104493"
+ }
+}

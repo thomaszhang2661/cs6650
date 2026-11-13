@@ -7,4 +7,5 @@ use (
 	./hw5/src
 	./hw7/lambda
 	./hw7/src
+	./hw8/src
 )

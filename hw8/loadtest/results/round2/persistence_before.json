@@ -1,0 +1,71 @@
+{
+ "mysql": {
+  "cart_id": 1,
+  "before": {
+   "shopping_cart_id": 1,
+   "customer_id": 4242,
+   "items": [
+    {
+     "product_id": 101,
+     "quantity": 2
+    },
+    {
+     "product_id": 202,
+     "quantity": 2
+    },
+    {
+     "product_id": 303,
+     "quantity": 2
+    }
+   ],
+   "created_at": "2026-11-13T19:54:19.168Z",
+   "updated_at": "2026-11-13T19:54:19.423Z"
+  }
+ },
+ "dynamodb": {
+  "cart_id": 1457551522,
+  "before": {
+   "shopping_cart_id": 1457551522,
+   "customer_id": 4242,
+   "items": [
+    {
+     "product_id": 101,
+     "quantity": 2
+    },
+    {
+     "product_id": 202,
+     "quantity": 2
+    },
+    {
+     "product_id": 303,
+     "quantity": 2
+    }
+   ],
+   "created_at": "2026-11-13T19:54:19.57906869Z",
+   "updated_at": "2026-11-13T19:54:19.841972986Z"
+  }
+ },
+ "memory": {
+  "cart_id": 1,
+  "before": {
+   "shopping_cart_id": 1,
+   "customer_id": 4242,
+   "items": [
+    {
+     "product_id": 101,
+     "quantity": 2
+    },
+    {
+     "product_id": 202,
+     "quantity": 2
+    },
+    {
+     "product_id": 303,
+     "quantity": 2
+    }
+   ],
+   "created_at": "2026-11-13T19:54:19.997770939Z",
+   "updated_at": "2026-11-13T19:54:20.234220797Z"
+  }
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "mysql": {
+  "cart_id": 1,
+  "status_after_restart": 200,
+  "items_unchanged": true,
+  "after": {
+   "shopping_cart_id": 1,
+   "customer_id": 4242,
+   "items": [
+    {
+     "product_id": 101,
+     "quantity": 2
+    },
+    {
+     "product_id": 202,
+     "quantity": 2
+    },
+    {
+     "product_id": 303,
+     "quantity": 2
+    }
+   ],
+   "created_at": "2026-11-13T19:54:19.168Z",
+   "updated_at": "2026-11-13T19:54:19.423Z"
+  }
+ },
+ "dynamodb": {
+  "cart_id": 1457551522,
+  "status_after_restart": 200,
+  "items_unchanged": true,
+  "after": {
+   "shopping_cart_id": 1457551522,
+   "customer_id": 4242,
+   "items": [
+    {
+     "product_id": 101,
+     "quantity": 2
+    },
+    {
+     "product_id": 202,
+     "quantity": 2
+    },
+    {
+     "product_id": 303,
+     "quantity": 2
+    }
+   ],
+   "created_at": "2026-11-13T19:54:19.57906869Z",
+   "updated_at": "2026-11-13T19:54:19.841972986Z"
+  }
+ },
+ "memory": {
+  "cart_id": 1,
+  "status_after_restart": 404,
+  "items_unchanged": false,
+  "after": {
+   "error": "NOT_FOUND",
+   "message": "shopping cart not found"
+  }
+ }
+}

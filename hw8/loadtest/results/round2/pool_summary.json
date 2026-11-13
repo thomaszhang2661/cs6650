@@ -1,0 +1,66 @@
+{
+ "5": {
+  "n": 1300,
+  "ok": 1300,
+  "success": 100.0,
+  "client_avg": 175.5,
+  "client_p95": 492.2,
+  "store_avg": 113.7,
+  "add_store_p50": 91.0,
+  "waits": 1141,
+  "wait_s": 127.3,
+  "wait_share": 86,
+  "open": [
+   5,
+   5
+  ]
+ },
+ "20": {
+  "n": 1300,
+  "ok": 1300,
+  "success": 100.0,
+  "client_avg": 154.3,
+  "client_p95": 295.3,
+  "store_avg": 76.9,
+  "add_store_p50": 102.3,
+  "waits": 826,
+  "wait_s": 38.4,
+  "wait_share": 38,
+  "open": [
+   20,
+   20
+  ]
+ },
+ "30": {
+  "n": 1252,
+  "ok": 1221,
+  "success": 97.5,
+  "client_avg": 167.4,
+  "client_p95": 352.1,
+  "store_avg": 94.8,
+  "add_store_p50": 109.9,
+  "waits": 556,
+  "wait_s": 28.8,
+  "wait_share": 24,
+  "open": [
+   29,
+   30
+  ]
+ },
+ "40": {
+  "n": 1300,
+  "ok": 995,
+  "success": 76.5,
+  "client_avg": 146.2,
+  "client_p95": 307.5,
+  "store_avg": 66.1,
+  "add_store_p50": 106.9,
+  "waits": 457,
+  "wait_s": 8.4,
+  "wait_share": 10,
+  "open": [
+   19,
+   40
+  ]
+ }
+}
