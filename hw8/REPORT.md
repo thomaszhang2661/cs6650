@@ -6,9 +6,10 @@
 |---|---|
 | Step I (MySQL) and Step II (DynamoDB), done individually; the notes below and Appendix A | Jian Zhang |
 | Step I and Step II, done individually (`teamates-results/`) | Sushil Khati Chhetri |
-| Step I and Step II | *Kaustubh Gharat, Harshita Jogi: to be added* |
+| Step I, Step II and her own Step III, done individually (`teamates-results/BSDS Homework 8.pdf`) | Harshita Jogi |
+| Step I and Step II | *Kaustubh Gharat: to be added* |
 | Step III Parts 0–5 (from Jian's data) | Jian Zhang |
-| Step III cross-teammate comparison (Part 3.6) | Jian and Sushil's data; Kaustubh and Harshita to add |
+| Step III cross-teammate comparison (Part 3.6) | Jian, Sushil and Harshita's data; Kaustubh to add |
 
 **Setup used for every number from Jian.**
 - **AWS:** us-west-2. One ALB in front of three ECS Fargate services:
@@ -231,29 +232,34 @@ Prices are us-west-2 list prices at the time of writing; the Learner Lab blocks 
 
 | | Jian | Sushil | Kaustubh | Harshita |
 |---|---|---|---|---|
-| Stack | Go service, 2 tasks per database; Python sequential client | Go service, 2 tasks per database; same protocol | | |
-| Client avg, MySQL / DynamoDB (ms) | 36.9 / 41.7 | 46.9 / 47.5 | | |
-| Client P95, MySQL / DynamoDB (ms) | 42.9 / 58.5 | 76.2 / 45.7 | | |
-| Store time, get (MySQL / DynamoDB, ms) | 1.7 / 3.0 (median) | 1.8 / 2.5 | | |
-| Store time, create | 2.3 / 5.5 | 3.2 / 4.9 | | |
-| Store time, add | 7.1 / 5.1 | 8.0 / 5.2 | | |
-| Stale eventual reads | 11 / 6,000 (0.18%), at most 27 ms | 1 / 800 (0.13%), 6 ms | | |
-| MySQL pool under load | 2 × 20 saturated at about 600 req/s; 1040 errors at 2 × 30 | 12 of 20 used, 0 waits at about 95 req/s (Locust, 3 min) | | |
-| GSI write cost | 2 WCU per write with ALL; 1 with KEYS_ONLY | 2 WCU per write (table + index) | | |
-| Winner for carts | DynamoDB | DynamoDB | | |
+| Stack | Go service, 2 tasks per database; Python sequential client | Go service, 2 tasks per database; same protocol | | Go service on ECS, 1–4 tasks (auto scaling); Go client run as an ECS task in the same region |
+| Client avg, MySQL / DynamoDB (ms) | 36.9 / 41.7 | 46.9 / 47.5 | | 3.86 / 5.27 (in-region client) |
+| Client P95, MySQL / DynamoDB (ms) | 42.9 / 58.5 | 76.2 / 45.7 | | 6.40 / 6.37 |
+| Store time, get (MySQL / DynamoDB, ms) | 1.7 / 3.0 (median) | 1.8 / 2.5 | | 2.06 / 3.88 (in-region client time, includes the ALB) |
+| Store time, create | 2.3 / 5.5 | 3.2 / 4.9 | | 3.32 / 6.16 |
+| Store time, add | 7.1 / 5.1 | 8.0 / 5.2 | | 6.20 / 5.79 |
+| Stale eventual reads | 11 / 6,000 (0.18%), at most 27 ms | 1 / 800 (0.13%), 6 ms | | 0 / 300 |
+| MySQL pool under load | 2 × 20 saturated at about 600 req/s; 1040 errors at 2 × 30 | 12 of 20 used, 0 waits at about 95 req/s (Locust, 3 min) | | 4 × 15; 100 sessions queued 613 times (28 s of waiting); pool 50 cut it to 3.4 s |
+| GSI write cost | 2 WCU per write with ALL; 1 with KEYS_ONLY | 2 WCU per write (table + index) | | no GSI (history would need one, an extra write per cart) |
+| Winner for carts | DynamoDB | DynamoDB | | DynamoDB |
 
-*Sushil's percentiles are from his report. Recomputed from his `combined_results.json` with our interpolation method, they are P95 74.9 / 45.5 ms.*
+*Sushil's percentiles are from his report. Recomputed from his `combined_results.json` with our interpolation method, they are P95 74.9 / 45.5 ms. Harshita's numbers are from her report (no raw JSON in `teamates-results/`). Her client ran inside AWS, so her client times have almost no network in them and are comparable to our store times.*
 
 **What agreed.**
-- **Database time ranks the same in both runs:** MySQL is faster for simple gets and creates, DynamoDB for adds.
-- **Eventual consistency:** stale reads at about 0.1–0.2%, visible within milliseconds.
-- **Same cost finding:** the GSI doubles DynamoDB's write cost.
+- **Database time ranks the same in all three runs:** MySQL is faster for simple gets and creates, DynamoDB for adds. Harshita's in-region client confirms it end to end: with the network removed, MySQL wins the average (3.86 vs 5.27 ms) and DynamoDB wins add and P99.
+- **Eventual consistency:** stale reads at about 0.1–0.2%, visible within milliseconds. Harshita's 0 in 300 fits that rate (about 0.5 expected).
+- **The AWS SDK's 10 idle connections:** Harshita found the same problem independently. At 100 sessions DynamoDB was slower than MySQL until she raised it, and creates dropped from 832 to 147 ms once connections were reused.
+- **MySQL's 61-connection limit** shaped everyone's pool size (Jian 2 × 20, Harshita 4 × 15), and 100 closed-loop sessions queued on it in both runs.
+- **Same cost finding:** Jian and Sushil both measured that the GSI doubles DynamoDB's write cost. Harshita left the GSI out for this reason and noted history would need one.
 - **Same verdict:** DynamoDB for carts, MySQL for orders.
 
 **What differed, and why.**
 1. **The client-side winner flipped:** MySQL won P95 for Jian, DynamoDB for Sushil. Both runs are dominated by 35–40 ms of network and decided by a few slow requests (Sushil's 1,051 ms add; Jian's 174 ms MySQL get). **The 150-operation client test can't separate these databases; server-side time can.**
 2. **Connection-pool behaviour looked opposite**, because the offered load differed. Sushil's Locust users had think time (about 95 req/s), so 12 connections were enough. Jian's closed-loop sessions had none (about 600 req/s), which saturated 40 connections. Together they locate the knee: one t3.micro with 2 × 20 connections handles about 100 req/s easily and queues at about 600.
-3. **Scenario A:** Sushil chose DynamoDB; Jian first leaned MySQL. After comparing setup effort and idle cost, we agreed on DynamoDB unless the domain is mostly relational.
+3. **Scenario A:** Sushil chose DynamoDB; Jian first leaned MySQL. After comparing setup effort and idle cost, we agreed on DynamoDB unless the domain is mostly relational. Harshita also chose DynamoDB (2 Terraform resources against 9).
+4. **Scenario B:** Harshita chose MySQL outright, for changing queries and a team sharing SQL. Jian chose MySQL for the core data but kept carts on DynamoDB. Both put the relational core on MySQL; the open question is only whether carts move.
+5. **"The database was never the limit":** Harshita saw RDS CPU under 8% in 1-second bursts. Jian saw the same at first (6.6%), but 3-minute sustained runs pushed RDS to 54–90%. The 1-minute CloudWatch average hides short bursts, as Harshita also noted for ECS CPU.
+6. **Round trips per query:** Harshita measured that the Go MySQL driver's default prepare + execute doubles the round trips, and `interpolateParams=true` made every operation 34–46% faster. Jian's service uses the default, so its MySQL store times are probably higher than they need to be.
 
 **Group conclusion.**
 - **For the shopping cart specifically:** DynamoDB, with KEYS_ONLY secondary indexes, strong reads on read-your-own-write paths, and a tuned client HTTP pool.
