@@ -1,6 +1,6 @@
 # HW8: Shopping cart on MySQL (RDS) and DynamoDB
 
-The report is [REPORT.md](REPORT.md) ([REPORT.pdf](REPORT.pdf)).
+The report is [REPORT.md](REPORT.md) ([JianZhang-REPORT.pdf](JianZhang-REPORT.pdf)).
 
 ## Layout
 
