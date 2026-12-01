@@ -1,0 +1,10 @@
+{"config":{"n":5,"r":5,"w":1},"epoch":11,"keys":200,"node":0,"out_of_order_replicas_ignored":0,"reads_coordinated":269,"reads_diverged":221,"replica_fetches_over_250ms":0,"replicas_fenced_old_epoch":0,"replication_failures":0,"role":"leader","sleep_overruns_100ms":0,"writes_coordinated":11011}
+
+{"config":{"n":5,"r":5,"w":1},"epoch":11,"keys":200,"node":1,"out_of_order_replicas_ignored":105,"reads_coordinated":232,"reads_diverged":188,"replica_fetches_over_250ms":0,"replicas_fenced_old_epoch":0,"replication_failures":0,"role":"follower","sleep_overruns_100ms":0,"writes_coordinated":0}
+
+{"config":{"n":5,"r":5,"w":1},"epoch":11,"keys":200,"node":2,"out_of_order_replicas_ignored":142,"reads_coordinated":233,"reads_diverged":187,"replica_fetches_over_250ms":0,"replicas_fenced_old_epoch":0,"replication_failures":0,"role":"follower","sleep_overruns_100ms":0,"writes_coordinated":0}
+
+{"config":{"n":5,"r":5,"w":1},"epoch":11,"keys":200,"node":3,"out_of_order_replicas_ignored":202,"reads_coordinated":224,"reads_diverged":185,"replica_fetches_over_250ms":0,"replicas_fenced_old_epoch":0,"replication_failures":0,"role":"follower","sleep_overruns_100ms":0,"writes_coordinated":0}
+
+{"config":{"n":5,"r":5,"w":1},"epoch":11,"keys":200,"node":4,"out_of_order_replicas_ignored":232,"reads_coordinated":250,"reads_diverged":196,"replica_fetches_over_250ms":0,"replicas_fenced_old_epoch":0,"replication_failures":0,"role":"follower","sleep_overruns_100ms":0,"writes_coordinated":0}
+

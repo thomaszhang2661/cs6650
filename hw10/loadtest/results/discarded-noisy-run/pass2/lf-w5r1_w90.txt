@@ -1,0 +1,3 @@
+write n=10811 errors=0 p50=1213.8ms p95=1513.3ms p99=1732.7ms max=1971.8ms
+read  n=1208 errors=0 p50=0.5ms p95=8.6ms p99=30.7ms max=115.8ms
+total 12019 ops in 1m1.256s (196.2 ops/s)

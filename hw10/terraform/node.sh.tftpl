@@ -1,0 +1,17 @@
+#!/bin/bash
+# EC2 user data for KV node ${node_id}: build the image from src/Dockerfile,
+# then run the leader-follower node on :8080 and the leaderless node on :8081
+# (host networking, so peers reach each other on the fixed private IPs).
+set -euxo pipefail
+dnf install -y docker unzip
+systemctl enable --now docker
+mkdir -p /opt/kv && cd /opt/kv
+until aws s3 cp ${src} src.zip; do sleep 5; done
+unzip -o src.zip -d src
+docker build -t kvstore src
+docker run -d --name lf --restart unless-stopped --network host \
+  -e MODE=leader-follower -e NODE_ID=${node_id} -e LEADER_ID=0 -e PEERS=${lf_peers} -e PORT=8080 \
+  kvstore
+docker run -d --name ll --restart unless-stopped --network host \
+  -e MODE=leaderless -e NODE_ID=${node_id} -e PEERS=${ll_peers} -e PORT=8081 \
+  kvstore

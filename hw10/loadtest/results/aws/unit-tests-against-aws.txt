@@ -1,0 +1,25 @@
+--- PASS: TestClusterAPI (4.06s)
+    cluster_test.go:177: write 0 acked after 1.265s with version {1 0}
+    cluster_test.go:177: write 1 acked after 1.273s with version {2 0}
+    cluster_test.go:177: write 2 acked after 1.238s with version {3 0}
+    cluster_test.go:177: write 0 acked after 30ms with version {1 0}
+    cluster_test.go:177: write 1 acked after 34ms with version {2 0}
+    cluster_test.go:177: write 2 acked after 41ms with version {3 0}
+    cluster_test.go:177: write 0 acked after 715ms with version {1 0}
+    cluster_test.go:177: write 1 acked after 642ms with version {2 0}
+    cluster_test.go:177: write 2 acked after 638ms with version {3 0}
+--- PASS: TestClusterLeaderFollowerConsistency (9.20s)
+    cluster_test.go:257: during the write: 16 of 40 local_reads on followers were stale; right after the ack 0 followers still had the old value
+    cluster_test.go:257: during the write: 4 of 4 local_reads on followers were stale; right after the ack 3 followers still had the old value
+    cluster_test.go:257: during the write: 14 of 20 local_reads on followers were stale; right after the ack 2 followers still had the old value
+--- PASS: TestClusterLeaderFollowerLocalReadWindow (7.54s)
+    cluster_test.go:323: 40 concurrent writes: 336 of 755 local_read probes inside the window were inconsistent
+--- PASS: TestClusterLeaderFollowerLocalReadUnderLoad (1.40s)
+    cluster_test.go:348: round 0, coordinator 1: 16 of 48 gets on other nodes during the write returned the old value
+    cluster_test.go:348: round 1, coordinator 3: 17 of 44 gets on other nodes during the write returned the old value
+    cluster_test.go:348: round 2, coordinator 0: 18 of 44 gets on other nodes during the write returned the old value
+--- PASS: TestClusterLeaderlessWindow (8.98s)
+    cluster_test.go:388: all nodes agree on "from-4" {1 4}
+--- PASS: TestClusterLeaderlessConvergence (1.55s)
+--- PASS: TestClusterResetFencesInFlightReplication (1.81s)
+ok  	kvstore	34.569s

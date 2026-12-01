@@ -3,6 +3,8 @@ go 1.27.1
 use (
 	./hello
 	./hw01a/web-service-gin
+	./hw10/loadtest
+	./hw10/src
 	./hw4/mapreduce
 	./hw5/src
 	./hw7/lambda

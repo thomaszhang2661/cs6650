@@ -1,0 +1,112 @@
+# Local cluster: 5 leader-follower nodes (lf0 is the leader) and 5 leaderless nodes.
+# Host ports: lf0..lf4 -> 8080..8084, ll0..ll4 -> 8180..8184.
+x-node: &node
+  build: ./src
+  restart: unless-stopped
+
+services:
+  lf0:
+    <<: *node
+    environment:
+      MODE: leader-follower
+      NODE_ID: "0"
+      LEADER_ID: "0"
+      PEERS: http://lf0:8080,http://lf1:8080,http://lf2:8080,http://lf3:8080,http://lf4:8080
+      PORT: "8080"
+      W: "5"
+      R: "1"
+    ports: ["8080:8080"]
+  lf1:
+    <<: *node
+    environment:
+      MODE: leader-follower
+      NODE_ID: "1"
+      LEADER_ID: "0"
+      PEERS: http://lf0:8080,http://lf1:8080,http://lf2:8080,http://lf3:8080,http://lf4:8080
+      PORT: "8080"
+      W: "5"
+      R: "1"
+    ports: ["8081:8080"]
+  lf2:
+    <<: *node
+    environment:
+      MODE: leader-follower
+      NODE_ID: "2"
+      LEADER_ID: "0"
+      PEERS: http://lf0:8080,http://lf1:8080,http://lf2:8080,http://lf3:8080,http://lf4:8080
+      PORT: "8080"
+      W: "5"
+      R: "1"
+    ports: ["8082:8080"]
+  lf3:
+    <<: *node
+    environment:
+      MODE: leader-follower
+      NODE_ID: "3"
+      LEADER_ID: "0"
+      PEERS: http://lf0:8080,http://lf1:8080,http://lf2:8080,http://lf3:8080,http://lf4:8080
+      PORT: "8080"
+      W: "5"
+      R: "1"
+    ports: ["8083:8080"]
+  lf4:
+    <<: *node
+    environment:
+      MODE: leader-follower
+      NODE_ID: "4"
+      LEADER_ID: "0"
+      PEERS: http://lf0:8080,http://lf1:8080,http://lf2:8080,http://lf3:8080,http://lf4:8080
+      PORT: "8080"
+      W: "5"
+      R: "1"
+    ports: ["8084:8080"]
+  ll0:
+    <<: *node
+    environment:
+      MODE: leaderless
+      NODE_ID: "0"
+      PEERS: http://ll0:8081,http://ll1:8081,http://ll2:8081,http://ll3:8081,http://ll4:8081
+      PORT: "8081"
+      W: "5"
+      R: "1"
+    ports: ["8180:8081"]
+  ll1:
+    <<: *node
+    environment:
+      MODE: leaderless
+      NODE_ID: "1"
+      PEERS: http://ll0:8081,http://ll1:8081,http://ll2:8081,http://ll3:8081,http://ll4:8081
+      PORT: "8081"
+      W: "5"
+      R: "1"
+    ports: ["8181:8081"]
+  ll2:
+    <<: *node
+    environment:
+      MODE: leaderless
+      NODE_ID: "2"
+      PEERS: http://ll0:8081,http://ll1:8081,http://ll2:8081,http://ll3:8081,http://ll4:8081
+      PORT: "8081"
+      W: "5"
+      R: "1"
+    ports: ["8182:8081"]
+  ll3:
+    <<: *node
+    environment:
+      MODE: leaderless
+      NODE_ID: "3"
+      PEERS: http://ll0:8081,http://ll1:8081,http://ll2:8081,http://ll3:8081,http://ll4:8081
+      PORT: "8081"
+      W: "5"
+      R: "1"
+    ports: ["8183:8081"]
+  ll4:
+    <<: *node
+    environment:
+      MODE: leaderless
+      NODE_ID: "4"
+      PEERS: http://ll0:8081,http://ll1:8081,http://ll2:8081,http://ll3:8081,http://ll4:8081
+      PORT: "8081"
+      W: "5"
+      R: "1"
+    ports: ["8184:8081"]

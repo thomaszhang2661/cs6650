@@ -1,0 +1,37 @@
+#!/bin/bash
+# EC2 user data for the load-test instance: build kvload from its Dockerfile,
+# wait for every node, run the 16 load tests from inside the VPC, and upload
+# each CSV, console summary and the nodes' /stats to s3://${bucket}/aws/.
+set -uxo pipefail
+dnf install -y docker unzip
+systemctl enable --now docker
+mkdir -p /opt/load && cd /opt/load
+until aws s3 cp ${src} load.zip; do sleep 5; done
+unzip -o load.zip -d load
+docker build -t kvload load
+LF=${lf_peers}
+LL=${ll_peers}
+for u in $(echo "$LF,$LL" | tr ',' ' '); do
+  until curl -sf "$u/health"; do sleep 3; done
+done
+echo ready | aws s3 cp - s3://${bucket}/aws/STARTED
+mkdir -p /results && chmod 777 /results
+for pct in 01 10 50 90; do
+  ratio="0.$pct"
+  for cfg in lf-w5r1 lf-w1r5 lf-w3r3 ll-w5r1; do
+    mode=$(echo $cfg | cut -d- -f1)
+    w=$(echo $cfg | cut -c5)
+    r=$(echo $cfg | cut -c7)
+    nodes=$LF
+    if [ "$mode" = ll ]; then nodes=$LL; fi
+    run=$cfg"_w"$pct
+    docker run --rm --network host -v /results:/out kvload \
+      -mode $mode -nodes $nodes -w $w -r $r -write-ratio $ratio -rate ${rate} -duration ${duration} \
+      -keys 200 -zipf-s 1.2 -seed 42 -out /out/$run.csv > /results/$run.txt 2>&1
+    for u in $(echo $nodes | tr ',' ' '); do curl -s "$u/stats"; echo; done > /results/$run.stats.jsonl
+    aws s3 cp /results/$run.csv s3://${bucket}/aws/
+    aws s3 cp /results/$run.txt s3://${bucket}/aws/
+    aws s3 cp /results/$run.stats.jsonl s3://${bucket}/aws/
+  done
+done
+echo done | aws s3 cp - s3://${bucket}/aws/DONE

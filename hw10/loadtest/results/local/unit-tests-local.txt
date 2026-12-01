@@ -1,0 +1,29 @@
+--- PASS: TestClusterAPI (3.65s)
+    cluster_test.go:177: write 0 acked after 1.212s with version {1 0}
+    cluster_test.go:177: write 1 acked after 1.215s with version {2 0}
+    cluster_test.go:177: write 2 acked after 1.213s with version {3 0}
+    cluster_test.go:177: write 0 acked after 1ms with version {1 0}
+    cluster_test.go:177: write 1 acked after 1ms with version {2 0}
+    cluster_test.go:177: write 2 acked after 1ms with version {3 0}
+    cluster_test.go:177: write 0 acked after 607ms with version {1 0}
+    cluster_test.go:177: write 1 acked after 606ms with version {2 0}
+    cluster_test.go:177: write 2 acked after 645ms with version {3 0}
+--- PASS: TestClusterLeaderFollowerConsistency (7.20s)
+    cluster_test.go:257: during the write: 220 of 480 local_reads on followers were stale; right after the ack 0 followers still had the old value
+    cluster_test.go:257: during the write: 0 of 0 local_reads on followers were stale; right after the ack 4 followers still had the old value
+    cluster_test.go:257: during the write: 170 of 240 local_reads on followers were stale; right after the ack 2 followers still had the old value
+--- PASS: TestClusterLeaderFollowerLocalReadWindow (6.90s)
+    cluster_test.go:323: 40 concurrent writes: 816 of 1800 local_read probes inside the window were inconsistent
+--- PASS: TestClusterLeaderFollowerLocalReadUnderLoad (1.26s)
+    cluster_test.go:348: round 0, coordinator 1: 220 of 480 gets on other nodes during the write returned the old value
+    cluster_test.go:348: round 1, coordinator 3: 220 of 480 gets on other nodes during the write returned the old value
+    cluster_test.go:348: round 2, coordinator 0: 220 of 480 gets on other nodes during the write returned the old value
+--- PASS: TestClusterLeaderlessWindow (7.28s)
+    cluster_test.go:388: all nodes agree on "from-4" {1 4}
+--- PASS: TestClusterLeaderlessConvergence (1.22s)
+--- PASS: TestClusterResetFencesInFlightReplication (1.52s)
+--- PASS: TestVersionOrder (0.00s)
+--- PASS: TestStoreApplyIgnoresOlder (0.00s)
+--- PASS: TestStoreResetFencesOldEpoch (0.00s)
+--- PASS: TestConfigValidate (0.00s)
+ok  	kvstore	30.096s
