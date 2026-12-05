@@ -197,7 +197,13 @@
 
 ### Q16. How did you add value over and above what Claude could do?
 
-⚠️ **这题必须你自己写、自己说**，而且要真实。这次大部分代码和排查是 Claude 做的，面试官会追问细节，所以最好的回答方式是：**你能把上面每一个决定讲清楚、讲出权衡，并且能指出这个设计的弱点**——这本身就是"超出工具"的价值。准备时可以想：哪些判断是你认可/会坚持的？哪个地方你会做得不一样？（例如：你是否同意不用 SQS？health check 该不该深检查？）把这些写成 2–3 句你自己的话放进 REPORT.md。
+> "Honestly, Claude wrote most of the code and drove most of the debugging. What I bring is accountability and judgment: I have to understand every trade-off well enough to defend it or change it — and I can tell you where it breaks. The lesson I took is from the run history: the obvious fix, more CPU, made things worse; measuring each phase found the real cause. Knowing which numbers to trust is the part a tool doesn't do for you."
+
+**这题的关键：** 说实话，然后马上用行动证明——面试官接下来问任何一个设计点，你都能讲清楚取舍。这比夸大自己的贡献安全得多。
+
+**可能追问：**
+- *"Give an example of a decision you'd make differently."* → 提前想好一个**你自己真正的**看法，例如：生产环境我会先上传到 S3 再用 SQS 通知（耐久性优先于几十毫秒延迟）；或者 health check 我会另加一个检查依赖的 readiness 接口。
+- *"How did you verify Claude's work?"* → 只说你真正做过的。至少：读懂 Part B 的代码地图，自己跑一次 `go test -race ./...` 和 `arenasim`，这样被问时是真实经历。
 
 ---
 
