@@ -1,0 +1,46 @@
+#!/bin/bash
+# EC2 user data: install the albumstore binary from S3 and run it under systemd.
+set -euxo pipefail
+
+# More file descriptors and a deeper accept queue for bursts of connections.
+cat >/etc/sysctl.d/90-albumstore.conf <<'EOF'
+net.core.somaxconn = 4096
+net.ipv4.tcp_max_syn_backlog = 4096
+net.ipv4.ip_local_port_range = 10240 65000
+EOF
+sysctl --system
+
+mkdir -p /opt/albumstore /var/spool/albumstore
+until aws s3 cp s3://${bucket}/build/albumstore /opt/albumstore/albumstore; do sleep 5; done
+chmod +x /opt/albumstore/albumstore
+
+cat >/etc/systemd/system/albumstore.service <<'EOF'
+[Unit]
+Description=Album Store
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Environment=BACKEND=aws
+Environment=PORT=8080
+Environment=AWS_REGION=${region}
+Environment=ALBUMS_TABLE=${albums_table}
+Environment=COUNTERS_TABLE=${counters_table}
+Environment=PHOTOS_TABLE=${photos_table}
+Environment=BUCKET=${bucket}
+Environment=DIRECT_URLS=${direct_urls}
+Environment=PUBLIC_BASE_URL=${public_base_url}
+Environment=SPOOL_DIR=/var/spool/albumstore
+Environment=WORKERS=${workers}
+ExecStart=/opt/albumstore/albumstore
+Restart=always
+RestartSec=1
+LimitNOFILE=1048576
+TimeoutStopSec=40
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+systemctl daemon-reload
+systemctl enable --now albumstore

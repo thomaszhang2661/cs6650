@@ -1,0 +1,300 @@
+{
+  "run_id": "20261205T073614Z_b422bbb4-3bbd-40dc-b235-f202fed6e5e2",
+  "nickname": "jz-album",
+  "contract": "v1-album-store",
+  "status": "completed",
+  "early_exit": false,
+  "score": 183,
+  "base_url": "http://album-store-alb-1073395587.us-west-2.elb.amazonaws.com",
+  "started_at": "2026-12-05T07:36:14.876176424Z",
+  "completed_at": "2026-12-05T07:37:30.162113463Z",
+  "scenarios": [
+    {
+      "name": "S1_HEALTH_CHECK",
+      "status": "PASSED",
+      "points_awarded": 5,
+      "duration_ms": 2,
+      "metrics": {
+        "duration_ms": 0
+      }
+    },
+    {
+      "name": "HEALTH_PROBE_AFTER_S1",
+      "status": "PASSED",
+      "points_awarded": 0,
+      "duration_ms": 2,
+      "metrics": {
+        "duration_ms": 0
+      }
+    },
+    {
+      "name": "S2_ALBUM_CREATE_READ",
+      "status": "PASSED",
+      "points_awarded": 15,
+      "duration_ms": 53,
+      "metrics": {
+        "duration_ms": 53
+      }
+    },
+    {
+      "name": "HEALTH_PROBE_AFTER_S2",
+      "status": "PASSED",
+      "points_awarded": 0,
+      "duration_ms": 1,
+      "metrics": {
+        "duration_ms": 0
+      }
+    },
+    {
+      "name": "S3_PHOTO_UPLOAD_ASYNC",
+      "status": "PASSED",
+      "points_awarded": 20,
+      "duration_ms": 2080,
+      "metrics": {
+        "duration_ms": 2080
+      }
+    },
+    {
+      "name": "HEALTH_PROBE_AFTER_S3",
+      "status": "PASSED",
+      "points_awarded": 0,
+      "duration_ms": 0,
+      "metrics": {
+        "duration_ms": 0
+      }
+    },
+    {
+      "name": "S4_PHOTO_DELETE",
+      "status": "PASSED",
+      "points_awarded": 10,
+      "duration_ms": 2106,
+      "metrics": {
+        "duration_ms": 2106
+      }
+    },
+    {
+      "name": "HEALTH_PROBE_AFTER_S4",
+      "status": "PASSED",
+      "points_awarded": 0,
+      "duration_ms": 1,
+      "metrics": {
+        "duration_ms": 0
+      }
+    },
+    {
+      "name": "S5_LIST_ALBUMS",
+      "status": "PASSED",
+      "points_awarded": 10,
+      "duration_ms": 465,
+      "metrics": {
+        "duration_ms": 465
+      }
+    },
+    {
+      "name": "HEALTH_PROBE_AFTER_S5",
+      "status": "PASSED",
+      "points_awarded": 0,
+      "duration_ms": 0,
+      "metrics": {
+        "duration_ms": 0
+      }
+    },
+    {
+      "name": "S6_STRICT_HEALTH",
+      "status": "PASSED",
+      "points_awarded": 5,
+      "duration_ms": 3,
+      "metrics": {
+        "duration_ms": 0
+      }
+    },
+    {
+      "name": "HEALTH_PROBE_AFTER_S6",
+      "status": "PASSED",
+      "points_awarded": 0,
+      "duration_ms": 2,
+      "metrics": {
+        "duration_ms": 0
+      }
+    },
+    {
+      "name": "S7_DOUBLE_DELETE",
+      "status": "PASSED",
+      "points_awarded": 10,
+      "duration_ms": 2061,
+      "metrics": {
+        "duration_ms": 2061
+      }
+    },
+    {
+      "name": "HEALTH_PROBE_AFTER_S7",
+      "status": "PASSED",
+      "points_awarded": 0,
+      "duration_ms": 0,
+      "metrics": {
+        "duration_ms": 0
+      }
+    },
+    {
+      "name": "S8_CONCURRENT_DELETES_SAME_PHOTO",
+      "status": "PASSED",
+      "points_awarded": 10,
+      "duration_ms": 2053,
+      "metrics": {
+        "duration_ms": 2053
+      }
+    },
+    {
+      "name": "HEALTH_PROBE_AFTER_S8",
+      "status": "PASSED",
+      "points_awarded": 0,
+      "duration_ms": 1,
+      "metrics": {
+        "duration_ms": 0
+      }
+    },
+    {
+      "name": "S9_DELETE_BEFORE_COMPLETE",
+      "status": "PASSED",
+      "points_awarded": 10,
+      "duration_ms": 30505,
+      "metrics": {
+        "duration_ms": 30505
+      }
+    },
+    {
+      "name": "HEALTH_PROBE_AFTER_S9",
+      "status": "PASSED",
+      "points_awarded": 0,
+      "duration_ms": 1,
+      "metrics": {
+        "duration_ms": 0
+      }
+    },
+    {
+      "name": "S10_PER_ALBUM_SEQ_NUMBER",
+      "status": "PASSED",
+      "points_awarded": 15,
+      "duration_ms": 870,
+      "metrics": {
+        "duration_ms": 870
+      }
+    },
+    {
+      "name": "HEALTH_PROBE_AFTER_S10",
+      "status": "PASSED",
+      "points_awarded": 0,
+      "duration_ms": 1,
+      "metrics": {
+        "duration_ms": 0
+      }
+    },
+    {
+      "name": "S11_CONCURRENT_CREATES_LOAD",
+      "status": "PASSED",
+      "points_awarded": 15,
+      "duration_ms": 12582,
+      "metrics": {
+        "duration_ms": 12582,
+        "p95_ms": 14,
+        "p99_ms": 659
+      }
+    },
+    {
+      "name": "HEALTH_PROBE_AFTER_S11",
+      "status": "PASSED",
+      "points_awarded": 0,
+      "duration_ms": 1,
+      "metrics": {
+        "duration_ms": 0
+      }
+    },
+    {
+      "name": "S12_CONCURRENT_PHOTOS_LOAD",
+      "status": "PASSED",
+      "points_awarded": 8,
+      "duration_ms": 5792,
+      "metrics": {
+        "duration_ms": 5792,
+        "p95_ms": 3582,
+        "p99_ms": 3664
+      }
+    },
+    {
+      "name": "HEALTH_PROBE_AFTER_S12",
+      "status": "PASSED",
+      "points_awarded": 0,
+      "duration_ms": 1,
+      "metrics": {
+        "duration_ms": 0
+      }
+    },
+    {
+      "name": "S13_MIXED_READWRITE_LOAD",
+      "status": "PASSED",
+      "points_awarded": 15,
+      "duration_ms": 3027,
+      "metrics": {
+        "duration_ms": 3027,
+        "p95_ms": 11,
+        "p99_ms": 18
+      }
+    },
+    {
+      "name": "HEALTH_PROBE_AFTER_S13",
+      "status": "PASSED",
+      "points_awarded": 0,
+      "duration_ms": 0,
+      "metrics": {
+        "duration_ms": 0
+      }
+    },
+    {
+      "name": "S14_MIXED_FULL_LOAD",
+      "status": "PASSED",
+      "points_awarded": 15,
+      "duration_ms": 6378,
+      "metrics": {
+        "duration_ms": 6378,
+        "p95_ms": 25,
+        "p99_ms": 39,
+        "extra": {
+          "meta_score": 10,
+          "upload_error_rate_pct": 0,
+          "upload_p95_ms": 6090,
+          "upload_p99_ms": 6124,
+          "upload_score": 5
+        }
+      }
+    },
+    {
+      "name": "HEALTH_PROBE_AFTER_S14",
+      "status": "PASSED",
+      "points_awarded": 0,
+      "duration_ms": 1,
+      "metrics": {
+        "duration_ms": 0
+      }
+    },
+    {
+      "name": "S15_LARGE_PAYLOAD_LOAD",
+      "status": "PASSED",
+      "points_awarded": 20,
+      "duration_ms": 7260,
+      "metrics": {
+        "duration_ms": 7260,
+        "p95_ms": 4080,
+        "p99_ms": 4080,
+        "extra": {
+          "accept_p95_ms": 4080,
+          "accept_p99_ms": 4080,
+          "accept_score": 10,
+          "complete_error_rate_pct": 0,
+          "complete_p95_ms": 6124,
+          "complete_p99_ms": 6124,
+          "complete_score": 10
+        }
+      }
+    }
+  ]
+}
