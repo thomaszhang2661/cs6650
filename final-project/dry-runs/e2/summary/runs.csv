@@ -1,0 +1,13 @@
+run_id,experiment,policy,replicas,rate_name,fault,rep,seed,rate,measured,ok,rejected,failed,rejection_rate,goodput_rps,ttft_p50_ms,ttft_p95_ms,itl_p50_ms,gap_failures,failed_by_code,fault_to_last_gap_failure_s,max_send_lag_ms
+e2-least_inflight-r2-2x-none-rep1,e2,least_inflight,2,2x,none,1,43,0.25,350,228,122,0,0.348571,0.843332,106.507,277.214,28.7495,0,{},nan,106
+e2-least_inflight-r2-2x-none-rep2,e2,least_inflight,2,2x,none,2,44,0.25,350,223,127,0,0.362857,0.824838,107,278.03,29.134,0,{},nan,4
+e2-least_inflight-r2-2x-none-rep3,e2,least_inflight,2,2x,none,3,45,0.25,350,225,125,0,0.357143,0.832236,106.576,275.661,29.187,0,{},nan,3
+e2-least_inflight-r2-8x-none-rep1,e2,least_inflight,2,8x,none,1,43,1,350,61,289,0,0.825714,0.902514,107.706,215.944,29.491,0,{},nan,112
+e2-least_inflight-r2-8x-none-rep2,e2,least_inflight,2,8x,none,2,44,1,350,60,290,0,0.828571,0.887718,108.213,278.472,29.72,0,{},nan,113
+e2-least_inflight-r2-8x-none-rep3,e2,least_inflight,2,8x,none,3,45,1,350,59,291,0,0.831429,0.872923,104.281,280.176,29.431,0,{},nan,89
+e2-least_inflight-r4-2x-none-rep1,e2,least_inflight,4,2x,none,1,43,0.25,350,335,15,0,0.0428571,1.23911,103.135,267.719,27.198,0,{},nan,15
+e2-least_inflight-r4-2x-none-rep2,e2,least_inflight,4,2x,none,2,44,0.25,350,337,13,0,0.0371429,1.2465,103.162,269.115,27.253,0,{},nan,31
+e2-least_inflight-r4-2x-none-rep3,e2,least_inflight,4,2x,none,3,45,0.25,350,334,16,0,0.0457143,1.23541,102.619,233.239,27.2825,0,{},nan,7
+e2-least_inflight-r4-8x-none-rep1,e2,least_inflight,4,8x,none,1,43,1,350,133,217,0,0.62,1.96778,107.687,274.519,29.029,0,{},nan,7
+e2-least_inflight-r4-8x-none-rep2,e2,least_inflight,4,8x,none,2,44,1,350,133,217,0,0.62,1.96778,107.988,281.839,29.099,0,{},nan,67
+e2-least_inflight-r4-8x-none-rep3,e2,least_inflight,4,8x,none,3,45,1,350,128,222,0,0.634286,1.8938,106.167,272.403,29.0825,0,{},nan,104

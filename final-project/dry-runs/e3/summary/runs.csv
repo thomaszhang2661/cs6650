@@ -1,0 +1,10 @@
+run_id,experiment,policy,replicas,rate_name,fault,rep,seed,rate,measured,ok,rejected,failed,rejection_rate,goodput_rps,ttft_p50_ms,ttft_p95_ms,itl_p50_ms,gap_failures,failed_by_code,fault_to_last_gap_failure_s,max_send_lag_ms
+e3-least_inflight-r2-1x-agent-rep1,e3,least_inflight,2,1x,agent,1,43,0.125,122,103,10,9,0.0819672,0.552362,96.215,285.5,25.677,9,"{""stream_broken"": 3, ""upstream_unreachable"": 6}",3.35,16
+e3-least_inflight-r2-1x-agent-rep2,e3,least_inflight,2,1x,agent,2,44,0.125,122,105,10,7,0.0819672,0.563087,99.38,290.76,25.651,7,"{""stream_broken"": 1, ""upstream_unreachable"": 6}",3.422,26
+e3-least_inflight-r2-1x-agent-rep3,e3,least_inflight,2,1x,agent,3,45,0.125,122,105,9,8,0.0737705,0.563087,98.088,286.843,26.197,8,"{""stream_broken"": 1, ""upstream_unreachable"": 7}",5.538,159
+e3-least_inflight-r2-1x-leader-rep1,e3,least_inflight,2,1x,leader,1,43,0.125,122,112,10,0,0.0819672,0.600626,99.638,278.322,26.0185,0,{},nan,21
+e3-least_inflight-r2-1x-leader-rep2,e3,least_inflight,2,1x,leader,2,44,0.125,122,110,11,1,0.0901639,0.589901,96.7965,277.18,26.517,0,"{""catalog_unavailable"": 1}",nan,12
+e3-least_inflight-r2-1x-leader-rep3,e3,least_inflight,2,1x,leader,3,45,0.125,122,111,11,0,0.0901639,0.595264,98.013,281.183,26.479,0,{},nan,26
+e3-random-r2-1x-agent-rep1,e3,random,2,1x,agent,1,43,0.125,122,102,15,5,0.122951,0.546999,93.8935,287.767,25.862,5,"{""stream_broken"": 3, ""upstream_unreachable"": 2}",3.193,14
+e3-random-r2-1x-agent-rep2,e3,random,2,1x,agent,2,44,0.125,122,93,24,5,0.196721,0.498734,98.713,298.954,28.332,5,"{""stream_broken"": 2, ""upstream_unreachable"": 3}",3.49,71
+e3-random-r2-1x-agent-rep3,e3,random,2,1x,agent,3,45,0.125,122,99,17,6,0.139344,0.530911,97.526,283.863,26.487,6,"{""stream_broken"": 2, ""upstream_unreachable"": 4}",2.684,39

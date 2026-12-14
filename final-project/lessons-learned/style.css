@@ -1,0 +1,12 @@
+@page { size: Letter; margin: 0.75in 0.8in; }
+body { font-family: Georgia, 'Times New Roman', serif; font-size: 10.5pt; line-height: 1.42; color: #1d2733; max-width: none; margin: 0; padding: 0; }
+header { margin-bottom: 10pt; border-bottom: 1.5px solid #1d2733; padding-bottom: 6pt; }
+h1.title { font-family: Helvetica, Arial, sans-serif; font-size: 19pt; margin: 0 0 3pt; }
+p.subtitle { font-family: Helvetica, Arial, sans-serif; font-size: 9.5pt; color: #4a5866; margin: 0; }
+h2 { font-family: Helvetica, Arial, sans-serif; font-size: 12.5pt; color: #0b5e59; margin: 13pt 0 4pt; break-after: avoid; }
+p { margin: 0 0 6pt; text-align: left; }
+ul, ol { margin: 0 0 6pt; padding-left: 18pt; }
+li { margin: 0 0 2.5pt; }
+code { font-family: Menlo, 'Courier New', monospace; font-size: 8.8pt; background: #eef2f1; padding: 0 2pt; border-radius: 2px; }
+strong { color: #0f1a24; }
+p:has(+ ul), p:has(+ ol) { break-after: avoid; }

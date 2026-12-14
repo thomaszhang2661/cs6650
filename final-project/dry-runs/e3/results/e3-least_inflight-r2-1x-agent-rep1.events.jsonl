@@ -1,0 +1,2 @@
+{"event":"kill","kind":"agent","target":"node-a","wall_ts":1796860077152}
+{"event":"restart","kind":"agent","target":"node-a","wall_ts":1796860265022}
