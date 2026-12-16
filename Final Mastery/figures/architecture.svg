@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1230" height="770" viewBox="0 0 1230 770" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+    <marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3F8624"/>
+    </marker>
+    <style>
+      .box { fill:#fff; stroke-width:1.6; rx:8; }
+      .title { font-weight:700; font-size:14px; }
+      .small { font-size:12px; fill:#555; }
+      .mono { font-family: Menlo, Consolas, monospace; font-size:11.5px; fill:#333; }
+      .line { stroke:#444; stroke-width:1.6; fill:none; marker-end:url(#ah); }
+      .badge circle { fill:#1f2328; }
+      .badge text { fill:#fff; font-size:12px; font-weight:700; text-anchor:middle; dominant-baseline:central; }
+    </style>
+  </defs>
+
+  <text x="30" y="36" font-size="18" font-weight="700">Album Store: deployment and upload path</text>
+  <text x="30" y="58" class="small">AWS Learner Lab, us-west-2</text>
+
+  <!-- Client -->
+  <rect x="30" y="230" width="140" height="80" rx="8" fill="#f6f8fa" stroke="#57606a" stroke-width="1.6"/>
+  <text x="100" y="264" text-anchor="middle" class="title">ChaosArena</text>
+  <text x="100" y="284" text-anchor="middle" class="small">load + correctness</text>
+
+  <!-- ALB -->
+  <rect x="220" y="190" width="170" height="160" rx="8" fill="#f5f0ff" stroke="#8C4FFF" stroke-width="1.6"/>
+  <text x="305" y="218" text-anchor="middle" class="title">Application</text>
+  <text x="305" y="236" text-anchor="middle" class="title">Load Balancer</text>
+  <text x="305" y="262" text-anchor="middle" class="small">public, :80</text>
+  <text x="305" y="282" text-anchor="middle" class="small">round-robin</text>
+  <text x="305" y="302" text-anchor="middle" class="small">/health every 5 s</text>
+  <text x="305" y="322" text-anchor="middle" class="small">idle timeout 300 s</text>
+
+  <path d="M170,270 L218,270" class="line"/>
+
+  <!-- EC2 stack shadows -->
+  <rect x="454" y="86" width="410" height="390" rx="10" fill="#fff7ef" stroke="#ED7100" stroke-width="1" opacity="0.45"/>
+  <rect x="447" y="94" width="410" height="390" rx="10" fill="#fff7ef" stroke="#ED7100" stroke-width="1" opacity="0.65"/>
+  <rect x="440" y="102" width="410" height="390" rx="10" fill="#fff7ef" stroke="#ED7100" stroke-width="1" opacity="0.85"/>
+  <!-- EC2 front card -->
+  <rect x="433" y="110" width="410" height="390" rx="10" fill="#fff7ef" stroke="#ED7100" stroke-width="1.8"/>
+  <text x="450" y="134" class="title">EC2 instance × 4  (m5.large, stateless)</text>
+  <text x="450" y="152" class="small">2 per AZ (us-west-2a / 2b) · Go binary under systemd · :8080</text>
+
+  <!-- Handler -->
+  <rect x="450" y="168" width="378" height="76" rx="8" fill="#fff" stroke="#ED7100" stroke-width="1.4"/>
+  <text x="466" y="194" class="title">HTTP handlers</text>
+  <text x="466" y="214" class="small">PUT/GET albums · POST/GET/DELETE photos</text>
+  <text x="466" y="232" class="small">validate body → assign seq → reply 202</text>
+
+  <path d="M390,206 L448,206" class="line"/>
+
+  <!-- Bottom row: spool, channel, workers -->
+  <rect x="450" y="330" width="112" height="78" rx="8" fill="#fff" stroke="#ED7100" stroke-width="1.4"/>
+  <text x="506" y="358" text-anchor="middle" class="title">Spool disk</text>
+  <text x="506" y="378" text-anchor="middle" class="small">one file per</text>
+  <text x="506" y="394" text-anchor="middle" class="small">pending photo</text>
+
+  <rect x="583" y="330" width="112" height="78" rx="8" fill="#fff" stroke="#ED7100" stroke-width="1.4"/>
+  <text x="639" y="358" text-anchor="middle" class="title">Job queue</text>
+  <text x="639" y="378" text-anchor="middle" class="small">buffered</text>
+  <text x="639" y="394" text-anchor="middle" class="small">Go channel</text>
+
+  <rect x="716" y="330" width="112" height="78" rx="8" fill="#fff" stroke="#ED7100" stroke-width="1.4"/>
+  <text x="772" y="358" text-anchor="middle" class="title">Workers</text>
+  <text x="772" y="378" text-anchor="middle" class="small">128</text>
+  <text x="772" y="394" text-anchor="middle" class="small">goroutines</text>
+
+  <!-- handler -> spool (1), handler -> queue (enqueue), queue -> workers -->
+  <path d="M506,244 L506,328" class="line"/>
+  <path d="M639,244 L639,328" class="line"/>
+  <text x="648" y="290" class="small">enqueue</text>
+  <path d="M695,369 L714,369" class="line"/>
+  <!-- workers read spool file -->
+  <path d="M506,408 C506,446 772,446 772,410" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+  <text x="639" y="454" text-anchor="middle" class="small">worker reads the spool file</text>
+  <text x="450" y="476" class="small">Crash: systemd restart + Recover() re-queues spool files</text>
+  <text x="450" y="492" class="small">Security group: :8080 only from the ALB</text>
+
+  <!-- DynamoDB -->
+  <rect x="920" y="60" width="280" height="292" rx="10" fill="#f0f2ff" stroke="#3B48CC" stroke-width="1.8"/>
+  <text x="936" y="86" class="title">DynamoDB</text>
+
+  <rect x="932" y="104" width="256" height="52" rx="6" fill="#fff" stroke="#3B48CC" stroke-width="1.2"/>
+  <text x="944" y="125" font-weight="700">albums</text>
+  <text x="944" y="145" class="mono">PK album_id · title, desc, owner</text>
+
+  <rect x="932" y="164" width="256" height="52" rx="6" fill="#fff" stroke="#3B48CC" stroke-width="1.2"/>
+  <text x="944" y="185" font-weight="700">counters</text>
+  <text x="944" y="205" class="mono">PK album_id · next_seq</text>
+
+  <rect x="932" y="224" width="256" height="62" rx="6" fill="#fff" stroke="#3B48CC" stroke-width="1.2"/>
+  <text x="944" y="245" font-weight="700">photos</text>
+  <text x="944" y="263" class="mono">PK photo_id (random UUID)</text>
+  <text x="944" y="279" class="mono">album_id, seq, status, url</text>
+  <text x="936" y="308" class="small">on-demand · no secondary indexes</text>
+  <text x="936" y="326" class="small">photos re-keyed album_id → photo_id (run 4):</text>
+  <text x="936" y="342" class="small">no hot partition, S12 p95 4464 → 1958 ms</text>
+
+  <!-- S3 -->
+  <rect x="920" y="390" width="280" height="110" rx="10" fill="#f0f8ec" stroke="#3F8624" stroke-width="1.8"/>
+  <text x="936" y="416" class="title">S3 bucket</text>
+  <text x="936" y="438" class="mono">photos/&lt;album_id&gt;/&lt;photo_id&gt;</text>
+  <text x="936" y="460" class="small">public-read prefix; URL = plain S3 URL</text>
+  <text x="936" y="478" class="small">multipart PUT, 16 MiB parts × 8</text>
+
+  <!-- 2: handler -> counters -->
+  <path d="M828,190 L930,190" class="line"/>
+  <!-- 3: handler -> photos -->
+  <path d="M828,228 L862,228 L862,250 L930,250" class="line"/>
+  <!-- 5: workers -> photos -->
+  <path d="M828,350 L884,350 L884,274 L930,274" class="line"/>
+  <!-- 4: workers -> S3 -->
+  <path d="M828,390 L900,390 L900,445 L918,445" class="line"/>
+
+  <!-- photo GET directly from S3 -->
+  <path d="M1060,500 L1060,560 L100,560 L100,312" fill="none" stroke="#3F8624" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ahg)"/>
+  <text x="580" y="552" text-anchor="middle" class="small" fill="#3F8624">GET photo URL: served directly by S3, not by the instances</text>
+
+  <!-- Step badges on arrows -->
+  <g class="badge"><circle cx="506" cy="286" r="10"/><text x="506" y="286">1</text></g>
+  <g class="badge"><circle cx="880" cy="190" r="10"/><text x="880" y="190">2</text></g>
+  <g class="badge"><circle cx="896" cy="250" r="10"/><text x="896" y="250">3</text></g>
+  <g class="badge"><circle cx="900" cy="418" r="10"/><text x="900" y="418">4</text></g>
+  <g class="badge"><circle cx="884" cy="312" r="10"/><text x="884" y="312">5</text></g>
+
+  <!-- Legend -->
+  <line x1="30" y1="590" x2="1200" y2="590" stroke="#d0d7de"/>
+  <text x="30" y="616" class="title">Upload path (POST /albums/{id}/photos)</text>
+  <g class="badge"><circle cx="40" cy="640" r="10"/><text x="40" y="640">1</text></g>
+  <text x="58" y="644">Stream the multipart body to the local spool disk (up to 200 MB, never held in memory).</text>
+  <g class="badge"><circle cx="40" cy="664" r="10"/><text x="40" y="664">2</text></g>
+  <text x="58" y="668"><tspan class="mono" font-size="12.5">UpdateItem counters ADD next_seq 1</tspan>: atomic per album, so seq is distinct and gap-free across all 4 instances.</text>
+  <g class="badge"><circle cx="40" cy="688" r="10"/><text x="40" y="688">3</text></g>
+  <text x="58" y="692"><tspan class="mono" font-size="12.5">PutItem photos status=processing</tspan>, enqueue the job, reply 202 with photo_id and seq.</text>
+  <g class="badge"><circle cx="40" cy="712" r="10"/><text x="40" y="712">4</text></g>
+  <text x="58" y="716">A worker uploads the spool file to S3 (retried 3 times with backoff; a rewrite overwrites the same key).</text>
+  <g class="badge"><circle cx="40" cy="736" r="10"/><text x="40" y="736">5</text></g>
+  <text x="58" y="740"><tspan class="mono" font-size="12.5">UpdateItem status=completed IF album_id=:a AND status=processing</tspan>. If a DELETE won the race, the worker deletes the S3 object it wrote.</text>
+</svg>

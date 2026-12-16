@@ -24,6 +24,8 @@ In S3, under `photos/<album_id>/<photo_id>`. The `photos/` prefix is public-read
 
 **3. Deployment setup.**
 
+![Album Store architecture and upload path](figures/architecture.png)
+
 - **Compute:** four m5.large EC2 instances in two availability zones (us-west-2a/b), behind one Application Load Balancer. Each instance runs the Go binary under systemd.
 - **Data:** three on-demand DynamoDB tables and one S3 bucket.
 - **Access:** instances reach DynamoDB and S3 over HTTPS with the lab IAM role. Their security group only accepts port 8080 from the ALB's security group; only the ALB is public.
